@@ -8,6 +8,25 @@ automatically instead of typing them out on every page.
 You don't need to know PHP to make most changes, the sections below tell you
 exactly which file to open for common edits.
 
+## Jump to
+
+- ["I want to change...", quick lookup](#i-want-to-change-quick-lookup)
+- [Requirements](#requirements)
+- [Previewing your changes before they go live](#previewing-your-changes-before-they-go-live)
+- [How the pages fit together](#how-the-pages-fit-together)
+- [Full folder guide](#full-folder-guide)
+- [Editing the project galleries](#editing-the-project-galleries)
+- [Employee Dashboard](#employee-dashboard)
+  - [Setup (one time)](#employee-dashboard-setup-one-time)
+  - [Testing it on your own computer](#testing-the-dashboard-on-your-own-computer)
+- [Dark mode](#dark-mode)
+- [Contact and job application forms](#contact-and-job-application-forms)
+  - [Email and human-check setup](#email-and-human-check-setup)
+- [Printable application PDF](#printable-application-pdf)
+- [Adding a new photo](#adding-a-new-photo)
+  - [Thumbnail copies](#thumbnail-copies)
+  - [Banner photos](#banner-photos)
+
 ## "I want to change...", quick lookup
 
 | I want to... | Open this file |
