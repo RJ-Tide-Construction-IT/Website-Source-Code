@@ -127,7 +127,10 @@ function theme_logo(string $class = ''): string {
 <body>
 <a href="#main" class="skip-link">Skip to main content</a>
 <?php if ($holidayMessage !== ''): ?>
-<p class="holiday-strip"><?= htmlspecialchars($holidayMessage) ?></p>
+<div class="holiday-strip" id="holidayStrip" data-holiday-key="<?= holiday_key() ?>">
+    <p class="holiday-strip__text"><?= htmlspecialchars($holidayMessage) ?></p>
+    <button type="button" class="holiday-strip__close" aria-label="Close holiday message"><span aria-hidden="true">&times;</span></button>
+</div>
 <?php endif; ?>
 
 <header class="site-header">

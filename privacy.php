@@ -4,7 +4,7 @@ $pageDescription = 'How RJ Tide Construction Company, Inc. collects and uses inf
 require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
 
 // Update this whenever the wording below changes.
-$lastUpdated = 'November 19, 2026';
+$lastUpdated = 'December 1, 2026';
 ?>
 
 <?php page_hero('Privacy Policy'); ?>
@@ -44,6 +44,9 @@ $lastUpdated = 'November 19, 2026';
         <p>If you use the light/dark button at the top of the page, a small cookie named
            &ldquo;theme&rdquo; remembers your choice for a year so every page shows it. It is only set
            when you press that button and is never used for tracking.</p>
+        <p>If you close the holiday message at the top of the page, a small cookie named
+           &ldquo;holiday&rdquo; remembers that for 60 days so it stays closed. It is only set
+           when you press its X and is never used for tracking.</p>
 
         <h2>Other services this site uses</h2>
         <ul>

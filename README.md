@@ -13,7 +13,7 @@ exactly which file to open for common edits.
 | I want to... | Open this file |
 |---|---|
 | Change the phone number, email, or address shown site-wide | [includes/config.php](includes/config.php) |
-| Change, re-date, or switch off the holiday message strip at the top of public pages | `HOLIDAY_MESSAGE`, `HOLIDAY_START`, `HOLIDAY_END` in [includes/config.php](includes/config.php). Dates are two-digit month-day, e.g. `'12-01'`, both days included, Iowa time. A start later than the end runs over New Year. Set the message to `''` to switch it off. |
+| Change, re-date, or switch off the holiday message strip at the top of public pages | `HOLIDAY_MESSAGE`, `HOLIDAY_START`, `HOLIDAY_END` in [includes/config.php](includes/config.php). Dates are two-digit month-day, e.g. `'12-01'`, both days included, Iowa time. A start later than the end runs over New Year. Set the message to `''` to switch it off. Visitors can close the strip with its X, and it stays closed for them for 60 days (a "holiday" cookie). Changing the message shows it to everyone again. |
 | Change the text/wording on the homepage | [index.php](index.php) |
 | Change the About page text | [about.php](about.php) |
 | Change the Privacy Policy (e.g. after adding a new tracking or form service) | [privacy.php](privacy.php), and update its "Last updated" date at the top |
@@ -165,8 +165,8 @@ assets/fonts/          the site's two fonts (Roboto and Roboto Slab), served
 
 assets/js/main.js      small interactive bits: mobile menu, project
                         gallery slideshows, image lightbox, vendor logo
-                        carousel, cookie notice, contact/application form
-                        checks
+                        carousel, cookie notice, holiday message close
+                        button, contact/application form checks
 
 assets/web.config,     tell browsers to keep images, CSS, JavaScript and
 assets/.htaccess       videos for 7 days, so pages load faster for returning

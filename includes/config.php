@@ -103,10 +103,19 @@ function site_theme(): string {
     return ($theme === 'light' || $theme === 'dark') ? $theme : '';
 }
 
+// A short fingerprint of HOLIDAY_MESSAGE. Closing the strip with its X saves this in a
+// "holiday" cookie (assets/js/main.js), so changing the message (e.g. to "Closed Dec
+// 24-26") shows the strip again to visitors who closed the old one.
+function holiday_key(): string {
+    return substr(md5(HOLIDAY_MESSAGE), 0, 8);
+}
+
 // HOLIDAY_MESSAGE while today (Iowa time) is inside its date window, otherwise ''.
-// 'mm-dd' text sorts in date order, so plain comparisons work.
+// Also '' once the visitor has closed this message, so PHP leaves the strip out
+// entirely and it never flashes up and vanishes. 'mm-dd' text sorts in date order,
+// so plain comparisons work.
 function holiday_message(): string {
-    if (HOLIDAY_MESSAGE === '') return '';
+    if (HOLIDAY_MESSAGE === '' || ($_COOKIE['holiday'] ?? '') === holiday_key()) return '';
     $today = (new DateTime('now', new DateTimeZone('America/Chicago')))->format('m-d');
     $inWindow = HOLIDAY_START <= HOLIDAY_END
         ? ($today >= HOLIDAY_START && $today <= HOLIDAY_END)

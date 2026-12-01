@@ -87,6 +87,30 @@ document.addEventListener('DOMContentLoaded', function () {
   apply(savedChoice());
 });
 
+// Holiday message strip (HOLIDAY_MESSAGE in includes/config.php). Its X hides it
+// and saves a "holiday" cookie for 60 days, long enough to cover the season.
+// holiday_message() in config.php reads the cookie and leaves the strip off every
+// page after that. The cookie holds data-holiday-key (a fingerprint of the
+// message, worked out in PHP), so a new message shows again.
+document.addEventListener('DOMContentLoaded', function () {
+  var strip = document.getElementById('holidayStrip');
+  var close = strip && strip.querySelector('.holiday-strip__close');
+  if (!close) return;
+  var saved = 'holiday=' + strip.getAttribute('data-holiday-key');
+
+  close.addEventListener('click', function () {
+    document.cookie = saved + '; max-age=5184000; path=/; samesite=lax' +
+      (location.protocol === 'https:' ? '; secure' : '');
+    strip.remove();
+  });
+
+  // Going Back can show a saved copy of a page from before the X was pressed
+  // on another page, so check the cookie again.
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && ('; ' + document.cookie + ';').indexOf('; ' + saved + ';') !== -1) strip.remove();
+  });
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   // Slideshows advance on their own, but not for visitors who've asked their
   // device for reduced motion, and they pause while the mouse is over one or

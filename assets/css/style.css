@@ -298,16 +298,38 @@ ul { padding-left: 1.25em; }
 
 /* ---------- Header ---------- */
 /* Seasonal message above the header (HOLIDAY_MESSAGE in includes/config.php).
-   It isn't sticky: it scrolls away and only the header below stays pinned. */
+   It isn't sticky: it scrolls away and only the header below stays pinned.
+   The X sits at the right edge. The same padding on both sides keeps the text
+   centred and stops a long message running under the X on phones. */
 .holiday-strip {
-  margin: 0;
-  padding: 6px 16px;
+  position: relative;
+  padding: 10px 52px;
   background: var(--color-navy);
   color: var(--color-white);
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 600;
+  line-height: 1.4;
   text-align: center;
 }
+.holiday-strip__text { margin: 0; }
+.holiday-strip__close {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  /* At least 44px square so it's easy to tap. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--color-white);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.holiday-strip__close:hover, .holiday-strip__close:focus-visible { color: var(--color-peach); }
 
 .site-header {
   background: var(--color-surface);
