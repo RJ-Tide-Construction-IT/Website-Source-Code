@@ -4,7 +4,7 @@
     <div class="container site-footer__inner">
         <div class="site-footer__col">
             <h3><?= htmlspecialchars(SITE_NAME) ?></h3>
-            <p><?= htmlspecialchars(SITE_ADDRESS) ?></p>
+            <p><a href="<?= SITE_MAPS_URL ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars(SITE_ADDRESS) ?></a></p>
             <p><a href="mailto:<?= SITE_EMAIL ?>"><?= SITE_EMAIL ?></a></p>
         </div>
 

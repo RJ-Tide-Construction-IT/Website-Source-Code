@@ -1,6 +1,15 @@
 <?php
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/config.php';
 
+// Sends the page compressed (gzip), about a quarter of the size, so it arrives
+// sooner on phones. The live server already compresses photos, CSS and
+// JavaScript, but not pages made by PHP. Done here rather than in config.php so
+// only full pages are compressed, never file downloads or redirects. Skipped
+// when PHP is already set to compress everything itself.
+if (function_exists('ob_gzhandler') && !ini_get('zlib.output_compression') && !headers_sent()) {
+    ob_start('ob_gzhandler');
+}
+
 // Every page sets these before including header.php:
 //   $pageTitle       (required) e.g. "About Us"
 //   $pageDescription (optional) meta description
@@ -101,28 +110,44 @@ function theme_logo(string $class = ''): string {
 <link rel="icon" type="image/png" sizes="16x16" href="<?= BASE_URL ?>/assets/img/favicon/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="<?= BASE_URL ?>/assets/img/favicon/favicon-192x192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="<?= BASE_URL ?>/assets/img/favicon/apple-touch-icon.png">
-<!-- The two main font files load first, so text appears in the right font sooner (see the @font-face rules in style.css). -->
-<link rel="preload" href="<?= BASE_URL ?>/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<?php if ($loadAnalytics && (GA4_MEASUREMENT_ID !== '' || CLARITY_PROJECT_ID !== '')): ?>
+<!-- Google Analytics and Microsoft Clarity (IDs in config.php, a blank ID switches that one off).
+     Their small "waiting list" functions are ready straight away so nothing is lost, but the two
+     tracking scripts only download once the visitor first taps, scrolls or presses a key, or
+     3 seconds after the page has finished loading, whichever comes first, so they don't slow
+     the page down or delay the first tap. Here rather than in main.js because it needs the IDs
+     from PHP, and before the stylesheet so it doesn't wait for it. -->
+<script>
+(function (ga, clarityId) {
+  var w = window, started = false;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  if (ga) gtag('config', ga);
+  w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+  function add(src) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    document.head.appendChild(s);
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    if (ga) add('https://www.googletagmanager.com/gtag/js?id=' + ga);
+    if (clarityId) add('https://www.clarity.ms/tag/' + clarityId);
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (type) {
+    w.addEventListener(type, start, { once: true, passive: true });
+  });
+  w.addEventListener('load', function () { setTimeout(start, 3000); });
+})(<?= json_encode(GA4_MEASUREMENT_ID) ?>, <?= json_encode(CLARITY_PROJECT_ID) ?>);
+</script>
+<?php endif; ?>
+<!-- The headline font loads first, so page titles appear in the right font sooner (see the @font-face rules in style.css).
+     The body font is found in the stylesheet a moment later; preloading it too held back the banner photo. -->
 <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/roboto-slab-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset_url('/assets/css/style.css') ?>">
-<?php if ($loadAnalytics && GA4_MEASUREMENT_ID !== ''): ?>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars(GA4_MEASUREMENT_ID) ?>"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '<?= htmlspecialchars(GA4_MEASUREMENT_ID) ?>');
-</script>
-<?php endif; ?>
-<?php if ($loadAnalytics && CLARITY_PROJECT_ID !== ''): ?>
-<script>
-  (function(c,l,a,r,i,t,y){
-    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-  })(window, document, "clarity", "script", "<?= htmlspecialchars(CLARITY_PROJECT_ID) ?>");
-</script>
-<?php endif; ?>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to main content</a>
@@ -141,14 +166,19 @@ function theme_logo(string $class = ''): string {
             </a>
 
             <div class="site-header__contact">
-                <a href="https://maps.google.com/?q=<?= urlencode(SITE_ADDRESS) ?>" class="site-header__pill site-header__address" target="_blank" rel="noopener noreferrer">
+                <a href="<?= SITE_MAPS_URL ?>" class="site-header__pill site-header__address" target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.5 6.5 11.5 7 12 .5-.5 7-6.5 7-12C18.5 5.36 15.14 2 12 2zm0 10.25a2.75 2.75 0 1 1 0-5.5 2.75 2.75 0 0 1 0 5.5z"/></svg>
                     <?= htmlspecialchars(SITE_ADDRESS) ?>
                 </a>
-                <a href="tel:<?= SITE_PHONE_TEL ?>" class="site-header__pill site-header__phone" aria-label="Call <?= SITE_PHONE ?>">
+                <?php // Tap-to-call on phones; on computers with a mouse, which mostly can't call, plain text instead (.phone-link / .phone-text in style.css). ?>
+                <a href="tel:<?= SITE_PHONE_TEL ?>" class="site-header__pill site-header__phone phone-link" aria-label="Call <?= SITE_PHONE ?>">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
                     <span class="site-header__phone-number"><?= SITE_PHONE ?></span>
                 </a>
+                <span class="site-header__pill site-header__phone phone-text">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+                    <span class="site-header__phone-number"><?= SITE_PHONE ?></span>
+                </span>
             </div>
         </div>
 

@@ -6,6 +6,8 @@ define('SITE_PHONE', '712-255-0175');
 define('SITE_PHONE_TEL', '+17122550175');
 define('SITE_EMAIL', 'info@rjtide.com');
 define('SITE_ADDRESS', '1821 US Highway 20, Lawton, IA 51030');
+// Google Maps search for SITE_ADDRESS, used by the address links in the header, footer and Contact page.
+define('SITE_MAPS_URL', 'https://maps.google.com/?q=' . urlencode(SITE_ADDRESS));
 
 // Seasonal message in a navy strip above the header on every public page (not the
 // Employee Dashboard). Shown from HOLIDAY_START to HOLIDAY_END, both days included,

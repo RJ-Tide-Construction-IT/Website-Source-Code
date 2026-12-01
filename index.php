@@ -39,7 +39,9 @@ $business = [
         <h1>Your Contractor Of Choice For<br>Full-Service Concrete,<br>Agricultural, &amp;<br>Industrial Construction</h1>
         <div class="button-row">
             <a href="<?= BASE_URL ?>/contact.php" class="btn">Get In Touch</a>
-            <a href="tel:<?= SITE_PHONE_TEL ?>" class="btn btn--outline">Call <?= SITE_PHONE ?></a>
+            <?php // Phones: tap-to-call button. Computers with a mouse, which mostly can't call: the number as plain text (.phone-link / .phone-text in style.css). ?>
+            <a href="tel:<?= SITE_PHONE_TEL ?>" class="btn btn--outline phone-link">Call <?= SITE_PHONE ?></a>
+            <span class="hero__phone phone-text">Or call <?= SITE_PHONE ?></span>
         </div>
     </div>
 </section>

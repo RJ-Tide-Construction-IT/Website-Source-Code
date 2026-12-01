@@ -247,8 +247,10 @@ document.addEventListener('DOMContentLoaded', function () {
   closeBtn.addEventListener('click', closeLightbox);
   if (prevBtn) prevBtn.addEventListener('click', showPrev);
   if (nextBtn) nextBtn.addEventListener('click', showNext);
+  // Tapping the dark background or the photo itself closes it (the X and
+  // arrows are buttons with their own jobs). Keyboard: Escape, as before.
   overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) closeLightbox();
+    if (e.target === overlay || e.target === overlayImg) closeLightbox();
   });
   document.addEventListener('keydown', function (e) {
     if (!overlay.classList.contains('is-open')) return;
@@ -286,6 +288,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var stepPx = 0;
     var canLoop = false;
     var timer = null;
+    var hovering = false;
+    var focused = false;
+    // Only moves while on screen and while the tab is in front, so it isn't using
+    // the phone's processor (and slowing taps) for something nobody can see.
+    var onScreen = !('IntersectionObserver' in window);
+    var measuredWidth = 0;
+    var resizePending = false;
 
     function apply() {
       track.style.transform = 'translateX(-' + (index * stepPx) + 'px)';
@@ -300,8 +309,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function measure() {
+      measuredWidth = viewport.clientWidth;
       stepPx = slides[1].offsetLeft - slides[0].offsetLeft;
-      var visibleCount = stepPx > 0 ? Math.max(1, Math.round(viewport.clientWidth / stepPx)) : 1;
+      var visibleCount = stepPx > 0 ? Math.max(1, Math.round(measuredWidth / stepPx)) : 1;
       canLoop = realCount > visibleCount;
       jump(canLoop ? index % realCount : 0);
 
@@ -331,24 +341,39 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
+    // Starts (or restarts) the automatic advance, unless something says to stay still.
     function restart() {
-      if (reduceMotion || !canLoop) return;
-      if (timer) clearInterval(timer);
-      var interval = parseInt(el.dataset.interval, 10) || 5000;
-      timer = setInterval(next, interval);
-    }
-    function stop() {
       if (timer) { clearInterval(timer); timer = null; }
+      if (reduceMotion || !canLoop || hovering || focused || !onScreen || document.hidden) return;
+      timer = setInterval(next, parseInt(el.dataset.interval, 10) || 5000);
     }
 
     if (nextBtn) nextBtn.addEventListener('click', function () { next(); restart(); });
     if (prevBtn) prevBtn.addEventListener('click', function () { prev(); restart(); });
 
-    el.addEventListener('mouseenter', stop);
-    el.addEventListener('mouseleave', restart);
-    el.addEventListener('focusin', stop);
-    el.addEventListener('focusout', restart);
-    window.addEventListener('resize', measure);
+    el.addEventListener('mouseenter', function () { hovering = true; restart(); });
+    el.addEventListener('mouseleave', function () { hovering = false; restart(); });
+    el.addEventListener('focusin', function () { focused = true; restart(); });
+    el.addEventListener('focusout', function () { focused = false; restart(); });
+    document.addEventListener('visibilitychange', restart);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        restart();
+      }).observe(el);
+    }
+
+    // Measure again after the window changes size, at most once per frame and only
+    // if the width really changed (phone browsers fire "resize" while scrolling as
+    // the address bar slides in and out, and measuring is slow).
+    window.addEventListener('resize', function () {
+      if (resizePending) return;
+      resizePending = true;
+      requestAnimationFrame(function () {
+        resizePending = false;
+        if (viewport.clientWidth !== measuredWidth) { measure(); restart(); }
+      });
+    });
 
     measure();
     restart();

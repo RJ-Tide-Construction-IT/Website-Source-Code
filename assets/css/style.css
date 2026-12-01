@@ -363,8 +363,17 @@ ul { padding-left: 1.25em; }
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease;
 }
-.site-header__pill:hover { background: var(--color-grey); transform: translateY(-2px); }
 .site-header__pill svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-accent); }
+a.site-header__pill:hover, a.site-header__pill:focus-visible { background: var(--color-grey); transform: translateY(-2px); }
+/* The phone number (header pill, homepage banner): a tap-to-call link on phones
+   and tablets, plain text on computers with a mouse, which mostly can't make
+   calls (a link there is a click that does nothing). The page prints both and
+   only one shows. */
+.phone-text { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .phone-link { display: none; }
+  .phone-text { display: inline-flex; }
+}
 
 .main-nav ul {
   list-style: none;
@@ -442,6 +451,8 @@ ul { padding-left: 1.25em; }
 .hero h1 { color: var(--color-white); }
 /* "Get In Touch" and "Call" buttons under the homepage headline. */
 .hero .button-row { margin: 1rem 0 0; }
+/* The plain-text number beside "Get In Touch" on computers (see .phone-text). */
+.hero__phone { align-self: center; align-items: center; font-weight: 600; }
 
 .page-hero {
   background: linear-gradient(135deg, var(--color-navy), var(--color-charcoal));
@@ -546,6 +557,11 @@ section { padding: 64px 0; }
 .feature-grid .card__icon { width: 40px; height: 40px; flex-shrink: 0; margin-bottom: 14px; color: var(--color-accent); }
 .feature-grid .card h3 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
 .feature-grid .card p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
+/* "We Build the Right Way" cards link to a page (build-right-way.php): they lift a
+   little on hover or keyboard focus, like the Projects page cards, and the title turns red. */
+.card--link { color: inherit; transition: transform 0.15s ease; }
+.card--link:hover, .card--link:focus-visible { color: inherit; text-decoration: none; transform: translateY(-4px); }
+.card--link:hover h3, .card--link:focus-visible h3 { color: var(--color-accent); }
 
 /* One photo per subsection, all cropped to the same box so they read as a
    uniform set even when the source photos have different aspect ratios. */
@@ -661,7 +677,6 @@ section { padding: 64px 0; }
   width: auto;
   border-radius: var(--radius);
   box-shadow: var(--shadow-lightbox);
-  cursor: default;
 }
 .lightbox-overlay__close {
   position: absolute;
@@ -1183,6 +1198,7 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
   .site-header__pill,
   .slideshow__slide,
   .btn,
+  .card--link,
   .service-links a,
   .nav-toggle span,
   .theme-toggle {
@@ -1196,7 +1212,10 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
   .logo-strip a:focus-visible,
   .vendor-carousel__box:hover,
   .vendor-carousel__box:focus-visible,
-  .site-header__pill:hover {
+  .card--link:hover,
+  .card--link:focus-visible,
+  a.site-header__pill:hover,
+  a.site-header__pill:focus-visible {
     transform: none;
   }
 }

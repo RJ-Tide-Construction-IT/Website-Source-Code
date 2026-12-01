@@ -17,6 +17,7 @@ exactly which file to open for common edits.
 | Change the text/wording on the homepage | [index.php](index.php) |
 | Change the About page text | [about.php](about.php) |
 | Change the Privacy Policy (e.g. after adding a new tracking or form service) | [privacy.php](privacy.php), and update its "Last updated" date at the top |
+| Change or switch off Google Analytics / Microsoft Clarity | GA4_MEASUREMENT_ID / CLARITY_PROJECT_ID in [includes/config.php](includes/config.php), '' switches one off. Both start once a visitor first taps, scrolls or types, or 3 seconds after the page finishes loading, so they don't slow pages down; someone who leaves before then without touching anything isn't counted. Never on dashboard pages. |
 | Change a service page (Concrete, Agricultural, Industrial Maintenance) | the matching file in [services/](services/) |
 | Add a new job posting | Employee Dashboard > **Job Postings** > **Add a job posting** (Admins), no code changes needed |
 | Edit or delete any job posting | Employee Dashboard > **Job Postings** > **Edit** (Admins), no code changes needed |
@@ -74,8 +75,8 @@ Every page (like `index.php` or `about.php`) is a full HTML page, but three
 pieces are shared and pulled in automatically so they only need to be edited
 once:
 
-- **[includes/header.php](includes/header.php)**, the top of every page: logo, address and phone number, menu bar. On phones the address hides but the phone number stays, as a tap-to-call button.
-- **[includes/footer.php](includes/footer.php)**, the bottom of every page: address, email, page links, the cookie notice.
+- **[includes/header.php](includes/header.php)**, the top of every page: logo, address and phone number, menu bar. The address opens Google Maps. On phones the address hides but the phone number stays, as a tap-to-call button; on computers with a mouse the number is plain text instead (the homepage banner's Call button does the same). Pages are sent compressed so they load faster.
+- **[includes/footer.php](includes/footer.php)**, the bottom of every page: address (opens Google Maps), email, page links, the cookie notice.
 - **[includes/config.php](includes/config.php)**, site-wide facts (phone number, email, address, the menu links) plus a couple of small logo lists. Change a value here and it updates everywhere it's used.
 
 ## Full folder guide
@@ -120,7 +121,7 @@ includes/              shared pieces every page uses
   job-posting-header.php    hero + back-link/Apply-Now/job-meta markup and
   job-posting-footer.php    closing Apply button for a job posting page
   build-right-way.php      "We Build the Right Way" section, shared by the
-                            homepage and About page
+                            homepage and About page; each card links to a page (its 'href')
   associations.php         "Associations" logo strip, shared by the same two
   safety-data-sheets.php   the Safety Data Sheet group list and sheet titles
   sds-category-page.php    the shared layout for every Safety Data Sheet group
@@ -599,7 +600,7 @@ after `-vf`.
 ### Thumbnail copies
 
 Photos shown in small boxes (the Projects page cards and the photo grids on
-the Agricultural and Industrial Maintenance pages) use a smaller copy named
+the Agricultural, Industrial Maintenance and Concrete pages) use a smaller copy named
 `<name>-thumb.webp`, 800px wide, saved next to the `web/` copy, so visitors
 don't download a full-size photo for a small box. Clicking a photo in a grid
 still opens the full-size copy (the page names it in `data-full`). Make the

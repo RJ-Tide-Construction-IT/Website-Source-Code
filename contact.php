@@ -15,7 +15,7 @@ $submitError = isset($_GET['error']);
         <div class="contact-details">
             <div>
                 <h2>Address</h2>
-                <p><?= htmlspecialchars(SITE_ADDRESS) ?></p>
+                <p><a href="<?= SITE_MAPS_URL ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars(SITE_ADDRESS) ?></a></p>
             </div>
             <div>
                 <h2>Phone</h2>
