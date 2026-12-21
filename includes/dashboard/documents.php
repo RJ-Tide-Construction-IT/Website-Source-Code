@@ -62,7 +62,7 @@ function can_open_document(array $user, array $doc): bool {
 
 // The largest upload allowed: 10MB, or less if the server's PHP settings are lower.
 function document_max_bytes(): int {
-    return min(array_merge([10 * 1048576], array_filter([ini_bytes('upload_max_filesize'), ini_bytes('post_max_size')])));
+    return max_upload_bytes(10 * 1048576);
 }
 
 // ---------- Reading ----------

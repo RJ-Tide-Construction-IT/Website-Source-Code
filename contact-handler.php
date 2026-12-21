@@ -14,7 +14,7 @@ if (!empty($_POST['website'])) {
 
 // Cloudflare Turnstile: no email goes out unless the human check passed.
 if (!turnstile_passed()) {
-    redirect(BASE_URL . '/contact.php?error=1');
+    redirect(BASE_URL . '/contact.php?error=captcha');
 }
 
 $name   = posted_text($_POST, 'name');
@@ -33,7 +33,7 @@ $interest  = $interests ? implode(', ', $interests) : 'Not specified';
 if ($name === '' || $message === ''
     || ($email === '' && $phone === '')
     || ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))) {
-    redirect(BASE_URL . '/contact.php?error=1');
+    redirect(BASE_URL . '/contact.php?error=validation');
 }
 
 $subject = 'New contact form submission from ' . header_safe($name);
@@ -57,9 +57,13 @@ if (!$recipients) {
     $recipients = [CONTACT_EMAIL_DEFAULT];
 }
 
-$sent = true;
-foreach ($recipients as $recipient) {
-    $sent = send_email($recipient, $subject, $body, $email ?: null, $name) && $sent;
-}
+// It counts as sent if at least one department got it, so a visitor never sends
+// it again and gives the others a duplicate. Whoever missed out is named in the
+// copy saved in uploads/unsent/.
+$failed = array_filter($recipients, fn($to) => !send_email($to, $subject, $body, $email ?: null, $name));
+$saved  = !$failed || save_unsent($failed, $subject, $body);
 
-redirect(BASE_URL . '/contact.php?' . ($sent ? 'sent=1' : 'error=1'));
+if (count($failed) < count($recipients)) {
+    redirect(BASE_URL . '/contact.php?sent=1');
+}
+redirect(BASE_URL . '/contact.php?error=' . ($saved ? 'send' : 'unsaved'));

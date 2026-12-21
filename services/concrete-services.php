@@ -36,7 +36,7 @@ $compactServiceLinks = true; // six buttons, keep them on one row
            get the job done right. Our experts will provide not only the best looking, but the best quality
            concrete finishing you will get in western Iowa.</p>
         <p>Our commercial floor slabs are of the highest quality. Our certified flatwork crew will pour and
-           finish slabs that are built to last. Reach out to one of our project managers today to review
+           finish slabs that are built to last. <a href="<?= BASE_URL ?>/contact.php?interest=Concrete">Reach out to one of our project managers</a> today to review
            your plans and allow our team to provide smooth floor slabs for your project.</p>
 
         <div class="subsection-photo">
@@ -83,7 +83,7 @@ $compactServiceLinks = true; // six buttons, keep them on one row
         <h2 id="specialty-concrete">Specialty Concrete</h2>
         <p>RJ Tide has a habit of taking on unique projects that, frankly, a lot of other concrete
            contractors don't want to touch. Do you have a special project? Doing something unique with
-           concrete? Talk to our experts to help form your idea into a reality. No matter the size of the
+           concrete? <a href="<?= BASE_URL ?>/contact.php?interest=Concrete">Talk to our experts</a> to help form your idea into a reality. No matter the size of the
            project, our qualified staff can form your special project into something worth showing off.</p>
 
         <div class="subsection-photo">
@@ -98,6 +98,10 @@ $compactServiceLinks = true; // six buttons, keep them on one row
 
         <div class="subsection-photo">
             <img src="<?= BASE_URL ?>/assets/img/special-projects/web/relief-panel-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/special-projects/web/relief-panel.webp" width="800" height="1067" alt="Bronze relief memorial panel set in a decorative concrete monument" loading="lazy">
+        </div>
+
+        <div class="text-center spaced-top">
+            <a href="<?= BASE_URL ?>/contact.php?interest=Concrete" class="btn">Get In Touch</a>
         </div>
     </div>
 </section>

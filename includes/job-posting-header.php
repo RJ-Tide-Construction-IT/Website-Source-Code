@@ -9,6 +9,9 @@
 //   $jobMeta   (optional), ordered ['Label' => 'Value', ...] shown as the
 //               salary/reports-to row under the Apply Now button. Omit it
 //               (or leave it empty) to skip that row entirely.
+//   $applyUrl  (required), where the Apply Now buttons go (the application form
+//               with this job picked), or '' for a closed posting, which shows a
+//               "not hiring" note instead.
 //   $pageDescription (optional), a per-posting meta description. Omit it to
 //               get a sensible generated default instead of every posting
 //               falling back to the generic site-wide description.
@@ -22,8 +25,14 @@ page_hero($pageTitle);
 <section>
     <div class="container container--narrow">
         <a href="<?= BASE_URL ?>/careers.php" class="back-link">&larr; Go back</a>
-        <a href="<?= BASE_URL ?>/employment.php" class="btn posting-apply">Apply Now</a>
+        <?php if ($applyUrl): ?>
+        <a href="<?= $applyUrl ?>" class="btn posting-apply">Apply Now</a>
+        <?php endif; ?>
         <div class="clear"></div>
+        <?php if (!$applyUrl): ?>
+        <p class="muted-note">We&rsquo;re not hiring for this position right now.
+           <a href="<?= BASE_URL ?>/careers.php">See our current openings</a>.</p>
+        <?php endif; ?>
 
         <?php if (!empty($jobMeta)): ?>
         <div class="job-meta">

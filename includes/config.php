@@ -137,6 +137,14 @@ function ini_bytes(string $name): int {
     return $n;
 }
 
+// The largest file a form can accept: $limit bytes, or less if the server's PHP
+// settings are lower. A form's file and its other answers arrive together, so
+// 100KB of post_max_size is kept back for the answers.
+function max_upload_bytes(int $limit): int {
+    $post = ini_bytes('post_max_size');
+    return min(array_merge([$limit], array_filter([ini_bytes('upload_max_filesize'), $post ? $post - 102400 : 0])));
+}
+
 // What Microsoft tenant and client IDs look like (used by sign-in and the setup check).
 define('GUID_PATTERN', '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i');
 
@@ -174,8 +182,14 @@ $GLOBALS['MAIN_NAV'] = [
 
 // "I'm interested in" checkboxes on the Contact form. contact-handler.php
 // checks submissions against this same list so only these values can ever
-// end up in the notification email, no matter what's POSTed.
+// end up in the notification email, no matter what's POSTed. The service pages
+// link to the form with ?interest=<one of these>, so if you rename one, update
+// those links too.
 $GLOBALS['CONTACT_INTERESTS'] = ['Concrete', 'Agricultural', 'Industrial', 'Other'];
+
+// Added to the email boxes on both public forms. Browsers accept "joe@gmail" but
+// the form handlers don't, so this catches it (and stray dots) before sending.
+define('EMAIL_INPUT_CHECK', 'pattern="[^@\s.]+(\.[^@\s.]+)*@[^@\s.]+(\.[^@\s.]+)+" title="Enter a full email address, like name@example.com"');
 
 // Checkbox/dropdown options on the Job Application form (employment.php).
 // apply-handler.php reads these same lists, so a checkbox added here shows up
@@ -211,6 +225,9 @@ $GLOBALS['APPLICATION_LANGUAGES'] = ['primary_language' => 'Primary', 'other_lan
 $GLOBALS['APPLICATION_EDUCATION'] = ['high_school' => 'High School', 'college' => 'College', 'other_education' => 'Other'];
 // How many past employers the form asks for.
 define('APPLICATION_EMPLOYERS', 3);
+// Largest resume accepted: 5MB, or less if the server's PHP limits are lower. The
+// form's wording, its browser check, and apply-handler.php all use this.
+define('RESUME_MAX_BYTES', max_upload_bytes(5 * 1048576));
 
 // ---------- Employee Dashboard ----------
 

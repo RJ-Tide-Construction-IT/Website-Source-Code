@@ -63,6 +63,7 @@ $subServices = [
            delivers comprehensive solutions for your projects. Whether you need repairs, replacements, or
            new structures, we provide the same reliable support and quality workmanship start to finish.</p>
         <p>Reach out to our experts today at <a href="mailto:<?= AG_EMAIL ?>"><?= AG_EMAIL ?></a>.</p>
+        <p class="text-center spaced-top"><a href="<?= BASE_URL ?>/contact.php?interest=Agricultural" class="btn">Get In Touch</a></p>
 
         <a href="<?= BASE_URL ?>/" class="back-link">&larr; Go back to main menu</a>
         <a href="<?= BASE_URL ?>/projects.php" class="back-link">View our Projects &rarr;</a>

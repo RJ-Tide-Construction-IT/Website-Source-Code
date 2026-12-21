@@ -28,6 +28,13 @@ if (!empty($_POST['website'])) {
     redirect_with(['sent' => 1]);
 }
 
+// When everything sent together is over the server's post_max_size, PHP throws all
+// of it away, including the human check's answer. Say the file is too big rather
+// than "confirm you're a person".
+if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    redirect_with(['error' => 'file']);
+}
+
 // Cloudflare Turnstile: nothing is saved or emailed unless the human check passed.
 if (!turnstile_passed()) {
     redirect_with(['error' => 'captcha']);
@@ -68,8 +75,7 @@ if (!empty($_FILES['resume']) && $_FILES['resume']['error'] !== UPLOAD_ERR_NO_FI
     // --- Resume upload validation ---
     // Whitelist by real content (finfo), not the client-supplied name/extension,
     // and cap size, so this can't be used to plant an executable file.
-    $maxBytes = 5 * 1024 * 1024; // also data-max-bytes on the file input in employment.php
-    if ($resume['size'] > $maxBytes) {
+    if ($resume['size'] > RESUME_MAX_BYTES) {
         redirect_with(['error' => 'file']);
     }
 
@@ -95,9 +101,9 @@ if (!empty($_FILES['resume']) && $_FILES['resume']['error'] !== UPLOAD_ERR_NO_FI
     }
 }
 
-// --- Keep a local backup record in case email delivery fails ---
-// Just the core contact fields, the full application detail lives in the
-// email body below; this CSV is only a fallback way to reach someone.
+// --- Keep a short record of every application ---
+// Just the core contact fields. If the email below can't be sent, the full
+// application is saved separately in uploads/unsent/.
 // Fields are quoted for CSV and any leading =/+/-/@ is neutralized so a crafted
 // applicant name/email can't turn into an executing formula when opened in Excel/Sheets.
 $csvSafe = function ($v) {
@@ -207,21 +213,20 @@ if ($safeName) {
 // --- Printable PDF copy, laid out like a paper application ---
 // If it can't be generated for any reason, the email still goes out with the
 // plain-text version above, so an application is never lost over the PDF.
+$pdfNote = '';
 try {
     require_once __DIR__ . '/includes/application-pdf.php';
     $resumeNote = $safeName ? 'Attached to the application email' : 'No resume attached.';
     $attachments[] = ['name' => $attachmentName('Application') . '.pdf', 'content' => render_application_pdf($_POST, $resumeNote)];
-    $body = "A printable copy of this application is attached as a PDF.\n\n" . $body;
+    $pdfNote = "A printable copy of this application is attached as a PDF.\n\n";
 } catch (Throwable $e) {
     error_log('apply-handler: application PDF failed, sending without it, ' . $e->getMessage());
 }
 
-// If HR's copy can't be sent, tell the applicant to call instead of showing
-// "sent". The application isn't lost either way: the resume and the
-// applications.csv line above were already saved on the server.
-if (!send_email(CAREERS_EMAIL, $subject, $body, $email, $name, $attachments)) {
-    error_log("apply-handler: application email to HR failed ($position), the applicant's details are in applications.csv");
-    redirect_with(['error' => 'send']);
+// If HR's copy can't be sent, keep the full application on the server and ask the
+// applicant to call. "send" says it was saved, "unsaved" that it wasn't.
+if (!send_email(CAREERS_EMAIL, $subject, $pdfNote . $body, $email, $name, $attachments)) {
+    redirect_with(['error' => save_unsent([CAREERS_EMAIL], $subject, $body) ? 'send' : 'unsaved']);
 }
 
 // --- Confirmation email back to the applicant ---

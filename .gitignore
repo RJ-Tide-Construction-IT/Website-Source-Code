@@ -5,6 +5,8 @@ _extract/
 uploads/resumes/*
 !uploads/resumes/.htaccess
 uploads/applications.csv
+# Contact messages and applications whose email couldn't be sent (personal information).
+uploads/unsent/
 
 # Employee Dashboard data written by the server (database, sessions, job openings).
 uploads/dashboard/

@@ -47,3 +47,20 @@ function send_email(string $toEmail, string $subject, string $textBody, ?string 
     }
     return true;
 }
+
+// Keeps a form submission whose email couldn't be sent, as a text file in
+// uploads/unsent/ (blocked from the web, never deployed or committed). The random
+// part of the name makes it impossible to guess. Returns true only if the whole
+// message was written, so visitors are never told it was saved when it wasn't.
+// The @s matter: a PHP warning printed here would stop the redirect that follows.
+function save_unsent(array $recipients, string $subject, string $body): bool {
+    $dir = dirname(__DIR__) . '/uploads/unsent/';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $text = 'To: ' . implode(', ', $recipients) . "\nSubject: $subject\nReceived: " . date('c') . "\n\n$body";
+    $saved = @file_put_contents($dir . date('Y-m-d-His') . '-' . bin2hex(random_bytes(16)) . '.txt', $text) === strlen($text);
+    error_log($saved ? 'save_unsent: a form email could not be sent, it was saved in uploads/unsent/'
+                     : 'save_unsent: a form email could not be sent, and saving it in uploads/unsent/ failed too');
+    return $saved;
+}

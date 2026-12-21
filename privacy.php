@@ -4,7 +4,7 @@ $pageDescription = 'How RJ Tide Construction Company, Inc. collects and uses inf
 require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
 
 // Update this whenever the wording below changes.
-$lastUpdated = 'December 1, 2026';
+$lastUpdated = 'December 21, 2026';
 ?>
 
 <?php page_hero('Privacy Policy'); ?>
@@ -20,12 +20,17 @@ $lastUpdated = 'December 1, 2026';
         <h2>Information you send us</h2>
         <p><strong>Contact form.</strong> Your name, email address and/or phone number, the services
            you&rsquo;re interested in, and your message. We use it only to reply to you, and it&rsquo;s
-           delivered to our staff by email.</p>
+           delivered to our staff by email. If that email can&rsquo;t be sent, a copy of your message is
+           kept on our web server, which is not publicly accessible, so it isn&rsquo;t lost.</p>
         <p><strong>Job applications.</strong> The details you enter on the application (such as contact
            information, address, work history, skills, and references to past employers) and any resume
            you upload. We use them only to consider you for employment. Applications are emailed to our
            hiring staff, and a copy of your resume and a short record of your contact details are kept on
-           our web server, which is not publicly accessible.</p>
+           our web server, which is not publicly accessible. If the email can&rsquo;t be sent, a copy of
+           the whole application is kept there too.</p>
+        <p>When you send either form, your browser keeps your answers in that tab so they can be filled
+           back in if something goes wrong. They&rsquo;re removed once the form is sent or you close
+           the tab.</p>
         <p>We don&rsquo;t sell the information you send us or share it with anyone for marketing.</p>
 
         <h2>Analytics and cookies</h2>

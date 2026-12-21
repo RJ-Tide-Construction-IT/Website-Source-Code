@@ -6,6 +6,15 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/turnstile.php';
 
 $submitted = isset($_GET['sent']);
 $submitError = isset($_GET['error']);
+$errorMessages = [
+    'validation' => 'Please fill in your name, a message, and a valid email address or phone number.',
+    'captcha'    => 'We couldn\'t confirm you\'re a person. Please complete the "Verify you are human" check and try again.',
+    'send'       => 'We saved your message but couldn\'t deliver it to our team. There\'s no need to send it again, but please call us at ' . SITE_PHONE . ' so we don\'t miss it.',
+    'unsaved'    => 'We couldn\'t send your message. Please call us at ' . SITE_PHONE . ', or try again in a few minutes.',
+];
+// The service pages link here with e.g. ?interest=Concrete to tick that box. It's
+// only ever compared with the real list below, so anything else does nothing.
+$preselected = posted_text($_GET, 'interest');
 ?>
 
 <?php page_hero('Contact Us'); ?>
@@ -30,11 +39,11 @@ $submitError = isset($_GET['error']);
         <?php if ($submitted): ?>
             <div class="form-note form-note--success" role="status">Thanks, your message has been sent. We'll be in touch soon.</div>
         <?php elseif ($submitError): ?>
-            <div class="form-note form-note--error" role="alert">Something went wrong sending your message. Please try again or call us directly.</div>
+            <div class="form-note form-note--error" role="alert"><?= htmlspecialchars($errorMessages[posted_text($_GET, 'error')] ?? 'Something went wrong. Please try again or call us at ' . SITE_PHONE . '.') ?></div>
         <?php endif; ?>
 
         <div class="contact-layout">
-            <form id="contact-form" action="<?= BASE_URL ?>/contact-handler.php" method="post">
+            <form id="contact-form" action="<?= BASE_URL ?>/contact-handler.php" method="post" data-keep-answers="contact">
                 <p class="form-field-hint"><span class="required-mark">*</span> Required</p>
                 <div class="form-field">
                     <label for="name">Name <span class="required-mark" aria-hidden="true">*</span></label>
@@ -43,7 +52,7 @@ $submitError = isset($_GET['error']);
                 <p class="form-field-hint">Please provide an email address or phone number so we can reach you.</p>
                 <div class="form-field">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email">
+                    <input type="email" id="email" name="email" autocomplete="email" <?= EMAIL_INPUT_CHECK ?>>
                 </div>
                 <div class="form-field">
                     <label for="phone">Phone</label>
@@ -54,7 +63,7 @@ $submitError = isset($_GET['error']);
                     <div class="checkbox-group">
                         <?php foreach ($GLOBALS['CONTACT_INTERESTS'] as $interest): ?>
                         <label class="checkbox-option">
-                            <input type="checkbox" name="interest[]" value="<?= htmlspecialchars($interest) ?>">
+                            <input type="checkbox" name="interest[]" value="<?= htmlspecialchars($interest) ?>"<?= $interest === $preselected ? ' checked' : '' ?>>
                             <?= htmlspecialchars($interest) ?>
                         </label>
                         <?php endforeach; ?>

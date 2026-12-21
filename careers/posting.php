@@ -27,7 +27,11 @@ $pageTitle = $posting['title'];
 $canonicalPath = '/careers/posting.php?id=' . rawurlencode($id);
 // A closed posting stays viewable for anyone with the link, but is kept out of
 // search results until it's switched back on.
-$noindexPage = !in_array($posting['title'], open_job_titles(), true);
+$isOpen = in_array($posting['title'], open_job_titles(), true);
+$noindexPage = !$isOpen;
+// Where "Apply Now" goes, with this job already picked. '' when closed, which
+// shows a "not hiring" note instead of the buttons.
+$applyUrl = $isOpen ? BASE_URL . '/employment.php?job=' . rawurlencode($id) : '';
 $jobMeta = posting_job_meta($posting);
 require $_SERVER['DOCUMENT_ROOT'] . '/includes/job-posting-header.php';
 

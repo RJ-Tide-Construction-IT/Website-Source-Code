@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // File uploads (job application resume, dashboard documents): catch a
 // too-big or wrong-type file as soon as it's picked, using the input's
 // data-max-bytes and data-extensions (e.g. "pdf,doc,docx"). The server rejects
-// these too, but by then the person is sent back and loses what they typed.
+// these too, but by then the person is sent back and has to attach it again.
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('input[type="file"][data-max-bytes]').forEach(function (input) {
     var extensions = (input.dataset.extensions || '').split(',');
@@ -455,8 +455,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Cloudflare Turnstile (includes/turnstile.php): don't submit a form until its
-// "Verify you are human" check is done, so a visitor isn't sent back to an
-// empty form, painful on the long job application. Pressing Send too early
+// "Verify you are human" check is done, so a visitor isn't sent back to the
+// form to try again. Pressing Send too early
 // shows a message just under the check (read out by screen readers); it's
 // removed the next time they press Send.
 document.addEventListener('DOMContentLoaded', function () {
@@ -504,5 +504,61 @@ document.addEventListener('DOMContentLoaded', function () {
       button.disabled = false;
       button.textContent = label;
     });
+  });
+});
+
+// Contact form and job application: if the server sends a form back with a problem
+// (?error=...), fill the visitor's answers back in. They're kept in sessionStorage,
+// which only this browser tab can read and which is wiped when the tab closes, and
+// removed as soon as the form is sent. error=send means the server saved the
+// submission itself, so that counts as sent and the form stays blank, or people
+// would send it twice. Never kept: hidden fields (the human check), the
+// spam trap, and the "I certify" box, which should be ticked fresh each time.
+document.addEventListener('DOMContentLoaded', function () {
+  var params = new URLSearchParams(location.search);
+
+  document.querySelectorAll('form[data-keep-answers]').forEach(function (form) {
+    var key = 'answers-' + form.dataset.keepAnswers;
+    var fields = Array.prototype.filter.call(form.elements, function (el) {
+      return el.name && el.type !== 'hidden' && el.name !== 'website' && el.name !== 'certify';
+    });
+    function isTick(el) { return el.type === 'checkbox' || el.type === 'radio'; }
+
+    form.addEventListener('submit', function (e) {
+      if (e.defaultPrevented) return;
+      var answers = {};
+      fields.forEach(function (el) {
+        if (isTick(el) ? !el.checked : el.value === '') return;
+        // Browsers don't allow putting a file back, so only note that there was one.
+        (answers[el.name] = answers[el.name] || []).push(el.type === 'file' ? '' : el.value);
+      });
+      // Storage can be full or switched off; the form must still send.
+      try { sessionStorage.setItem(key, JSON.stringify(answers)); } catch (err) {}
+    });
+
+    var answers = null;
+    try {
+      if (params.has('sent') || params.get('error') === 'send') sessionStorage.removeItem(key);
+      else if (params.has('error')) answers = JSON.parse(sessionStorage.getItem(key));
+    } catch (err) {}
+    if (!answers) return;
+
+    var note = ' Your answers are still filled in below.';
+    fields.forEach(function (el) {
+      var saved = answers[el.name] || [];
+      if (el.type === 'file') {
+        if (saved.length) note = ' Your answers are still filled in below, but please attach your resume again.';
+        return;
+      }
+      if (isTick(el)) {
+        el.checked = saved.indexOf(el.value) !== -1;
+      } else {
+        el.value = saved[0] || '';
+        if (el.selectedIndex === -1) el.selectedIndex = 0; // a job that has closed since
+      }
+      el.dispatchEvent(new Event('input')); // re-runs the contact form's email-or-phone check
+    });
+    var message = document.querySelector('.form-note--error');
+    if (message) message.append(note);
   });
 });

@@ -61,6 +61,7 @@ $subServices = [
         <p>Trust RJ Tide Construction for reliable and efficient millwright services that keep your
            operations running smoothly.</p>
         <p>Reach out to our experts today at <a href="mailto:<?= AG_EMAIL ?>"><?= AG_EMAIL ?></a>.</p>
+        <p class="text-center spaced-top"><a href="<?= BASE_URL ?>/contact.php?interest=Industrial" class="btn">Get In Touch</a></p>
 
         <a href="<?= BASE_URL ?>/" class="back-link">&larr; Go back to main menu</a>
         <a href="<?= BASE_URL ?>/projects.php" class="back-link">View our Projects &rarr;</a>

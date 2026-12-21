@@ -51,6 +51,8 @@ exactly which file to open for common edits.
 | Change the mobile menu, light/dark button, slideshow, or image lightbox behavior | [assets/js/main.js](assets/js/main.js) |
 | Change what's in the top menu bar on every page | `$GLOBALS['MAIN_NAV']` inside [includes/config.php](includes/config.php) |
 | Change who receives contact form emails (by department) | the `CONTACT_EMAIL_...` settings in [includes/config.php](includes/config.php) |
+| Find a contact message or application whose email couldn't be sent | `uploads/unsent/` on the live server (FTP or the hosting file manager). Each is one text file, with who it was for at the top. Delete it once dealt with. Nobody is alerted, so check it if email has had trouble |
+| Change the largest resume size | `RESUME_MAX_BYTES` in [includes/config.php](includes/config.php). The server's own PHP limit wins if it's lower, so to go higher also raise `upload_max_filesize` and `post_max_size` in the hosting settings |
 | Change who receives safety forms | `SAFETY_FORMS_EMAIL` in [includes/config.php](includes/config.php) |
 | Add a safety form, or change a form's questions | the `SAFETY_FORMS` list in [includes/dashboard/safety-forms.php](includes/dashboard/safety-forms.php) |
 | Add, replace, or remove a Safety Data Sheet (SDS) | To add one, name the PDF after the product, for example `MasterSeal-NP-1-Black.pdf` (no two sheets can share a filename, even in different folders), and put it in the right numbered category folder inside [assets/img/safety-data-sheets/](assets/img/safety-data-sheets/). It appears on that category's page automatically after you commit and push to `master`, no code changes needed. Its title comes from the filename until you add a line for it to the `SDS_TITLES` list in [includes/safety-data-sheets.php](includes/safety-data-sheets.php), which shows the product and maker. Folder and file names may use only letters, numbers, dashes, and underscores, no spaces, `&`, `+`, or `%`, because the live server can block them. To replace a sheet, save the new PDF over the old one with the same filename. To rename a PDF, rename the file and update its `SDS_TITLES` line if it has one. To remove a sheet, delete its PDF (and its `SDS_TITLES` line). The main [Safety Data Sheets page](safety-data-sheets.php) has one button for each category, and a button shows only once its category has a PDF. A brand-new category folder needs two more things: one line in the `SDS_CATEGORIES` list in the same file, kept in number order, and one tiny page file. To make the page file, copy any file in [safety-data-sheets/](safety-data-sheets/) except index.php, name the copy after the new line's short name, and change the short name inside it to match. A folder with no line in the list will not appear on the site. If you rename a folder, update its line in `SDS_CATEGORIES`. Don't delete the `.keep` files: they keep empty folders in git and on the server. |
@@ -137,7 +139,8 @@ includes/              shared pieces every page uses
   default-job-postings.php the 11 original job postings, the starting point
                             for the dashboard's Job Postings page, see
                             "Employee Dashboard" below
-  job-posting-header.php    hero + back-link/Apply-Now/job-meta markup and
+  job-posting-header.php    hero + back-link/Apply-Now/job-meta markup (and the
+                            "not hiring" note on closed postings) and
   job-posting-footer.php    closing Apply button for a job posting page
   build-right-way.php      "We Build the Right Way" section, shared by the
                             homepage and About page; each card links to a page (its 'href')
@@ -225,7 +228,8 @@ contact-handler.php    processes the "Contact Us" form
 apply-handler.php      processes the "Apply for a job" form + resume upload
 
 uploads/                where submitted resumes and an applications.csv log
-                        land. This folder is blocked from being viewed on the
+                        land, plus unsent/ (messages and applications whose
+                        email couldn't be sent). This folder is blocked from being viewed on the
                         live website, to see submissions, download them via
                         FTP or your hosting provider's file manager.
 ```
@@ -532,13 +536,30 @@ submissions by email through [Brevo](https://www.brevo.com/), handled by
 - **Contact form:** name, message, and an email address **or** phone number
   (at least one) are required. Emails are routed by the "I'm interested in"
   boxes: Agricultural and Concrete go to their department, anything else to the
-  default inbox (the `CONTACT_EMAIL_...` settings in `config.php`).
+  default inbox (the `CONTACT_EMAIL_...` settings in `config.php`). The
+  "Get In Touch" buttons on the service pages open this form with that box
+  already ticked (`contact.php?interest=Concrete`, and so on, using the names in
+  `CONTACT_INTERESTS`). If a message goes to more than one department, it counts
+  as sent as long as at least one of them got it.
 - **Job applications:** emailed to `CAREERS_EMAIL` with the applicant's resume
   (if they uploaded one) and a printable PDF of the application attached. A
   backup copy of each resume stays in `uploads/resumes/`. Resumes must be PDF or
-  Word, 5MB max; the browser warns as soon as a wrong file is picked, so the
-  applicant doesn't lose the form. If you change the limit, change both
-  `$maxBytes` in `apply-handler.php` and `data-max-bytes` in `employment.php`.
+  Word, 5MB max; the browser warns as soon as a wrong file is picked. The limit
+  is `RESUME_MAX_BYTES` in `includes/config.php`; the form's wording, the browser
+  check and `apply-handler.php` all follow it, and it drops lower by itself if
+  the server's PHP limits are lower. "Apply Now" on a job posting opens this form
+  with that job already picked in the list.
+- **If an email can't be sent** (Brevo is down, or the key is missing), the visitor
+  is told it was saved and asked to call, and the full message or application is
+  saved as a text file in `uploads/unsent/` on the server, with who it was for
+  at the top. Nobody is alerted, so look in that folder if email has had trouble,
+  and delete each file once dealt with. If even saving fails, the visitor is told
+  to call or try again. The folder is blocked from the web and never deployed.
+- **Answers kept after an error:** if a form is sent back with a problem (a missing
+  human check, say), the visitor's answers are filled back in from their browser tab
+  (`sessionStorage`, in `assets/js/main.js`), and removed once the form is sent or the
+  tab is closed. A resume has to be attached again, and the "I certify" box
+  ticked again.
 - **Send buttons:** once pressed, the button greys out and says "Sending…" so a
   visitor can't send twice. Any form button with `data-sending` does this
   (handled in `assets/js/main.js`).
@@ -565,7 +586,7 @@ the hosting file manager) by copying
 
 | Setting | Where to get it | If left blank |
 |---|---|---|
-| `BREVO_API_KEY` | Brevo dashboard > **SMTP & API** > **API Keys** | form emails aren't sent (visitors see an error) |
+| `BREVO_API_KEY` | Brevo dashboard > **SMTP & API** > **API Keys** | form emails aren't sent; each one is saved in `uploads/unsent/` and the visitor is asked to call |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare dashboard > **Turnstile** > your widget | the human check is switched off, the forms still work |
 
 Turnstile only works on the hostnames listed on the widget in Cloudflare. To test

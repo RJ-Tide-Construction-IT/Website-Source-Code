@@ -10,6 +10,9 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/turnstile.php';
 // it's not a real posting, just a catch-all for anyone else applying.
 $openJobs = array_filter(jobs_with_status(), fn($job) => $job['open']);
 $jobs = array_merge(array_column($openJobs, 'title'), ['Other']);
+// "Apply Now" on a posting links here with ?job=<posting id>, to pick that job in
+// the list. A missing, unknown or closed job just leaves "Choose a position".
+$selectedJob = job_postings()[posted_text($_GET, 'job')]['title'] ?? '';
 
 $proficiencyLevels = $GLOBALS['APPLICATION_PROFICIENCY_LEVELS'];
 $experienceLevels  = $GLOBALS['APPLICATION_EXPERIENCE_LEVELS'];
@@ -31,12 +34,13 @@ function yes_no_field(string $name, string $label, bool $required = false): void
 <?php }
 
 $submitted   = isset($_GET['sent']);
-$submitError = $_GET['error'] ?? null;
+$submitError = isset($_GET['error']);
 $errorMessages = [
     'validation' => 'Please fill in all required fields with a valid email address.',
-    'file'       => 'Your resume must be a PDF or Word document under 5MB.',
+    'file'       => 'Your resume must be a PDF or Word document, ' . round(RESUME_MAX_BYTES / 1048576) . 'MB or smaller.',
     'upload'     => 'We couldn\'t save your resume upload. Please try again.',
-    'send'       => 'We saved your application but couldn\'t deliver it to our hiring team. Please call us at ' . SITE_PHONE . ' so we don\'t miss it.',
+    'send'       => 'We saved your application but couldn\'t deliver it to our hiring team. There\'s no need to send it again, but please call us at ' . SITE_PHONE . ' so we don\'t miss it.',
+    'unsaved'    => 'We couldn\'t send your application. Please call us at ' . SITE_PHONE . ', or try again in a few minutes.',
     'captcha'    => 'We couldn\'t confirm you\'re a person. Please complete the "Verify you are human" check and try again.',
 ];
 ?>
@@ -48,10 +52,10 @@ $errorMessages = [
         <?php if ($submitted): ?>
             <div class="form-note form-note--success form-width" role="status">Thanks for applying, we've received your application and will be in touch.</div>
         <?php elseif ($submitError): ?>
-            <div class="form-note form-note--error form-width" role="alert"><?= htmlspecialchars($errorMessages[$submitError] ?? 'Something went wrong. Please try again.') ?></div>
+            <div class="form-note form-note--error form-width" role="alert"><?= htmlspecialchars($errorMessages[posted_text($_GET, 'error')] ?? 'Something went wrong. Please try again.') ?></div>
         <?php endif; ?>
 
-        <form action="<?= BASE_URL ?>/apply-handler.php" method="post" enctype="multipart/form-data" class="form-width">
+        <form action="<?= BASE_URL ?>/apply-handler.php" method="post" enctype="multipart/form-data" class="form-width" data-keep-answers="application">
             <p class="form-field-hint"><span class="required-mark">*</span> Required</p>
 
             <h2 class="form-section-title">Personal Information</h2>
@@ -62,7 +66,7 @@ $errorMessages = [
             <div class="form-row">
                 <div class="form-field">
                     <label for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="email" id="email" name="email" autocomplete="email" required>
+                    <input type="email" id="email" name="email" autocomplete="email" <?= EMAIL_INPUT_CHECK ?> required>
                 </div>
                 <div class="form-field">
                     <label for="phone">Phone <span class="required-mark" aria-hidden="true">*</span></label>
@@ -98,8 +102,9 @@ $errorMessages = [
                 <div class="form-field">
                     <label for="position">Position Applying For <span class="required-mark" aria-hidden="true">*</span></label>
                     <select id="position" name="position" required>
+                        <option value="">Choose a position</option>
                         <?php foreach ($jobs as $job): ?>
-                        <option value="<?= htmlspecialchars($job) ?>"><?= htmlspecialchars($job) ?></option>
+                        <option value="<?= htmlspecialchars($job) ?>"<?= $job === $selectedJob ? ' selected' : '' ?>><?= htmlspecialchars($job) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -257,9 +262,8 @@ $errorMessages = [
 
             <h2 class="form-section-title">Resume &amp; Additional Info</h2>
             <div class="form-field">
-                <label for="resume">Resume (PDF or Word, max 5MB, optional)</label>
-                <!-- data-max-bytes must match $maxBytes in apply-handler.php -->
-                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" data-max-bytes="5242880" data-extensions="pdf,doc,docx">
+                <label for="resume">Resume (PDF or Word, max <?= round(RESUME_MAX_BYTES / 1048576) ?>MB, optional)</label>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" data-max-bytes="<?= RESUME_MAX_BYTES ?>" data-extensions="pdf,doc,docx">
             </div>
             <div class="form-field">
                 <label for="message">Anything else you'd like us to know?</label>
