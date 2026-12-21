@@ -25,13 +25,13 @@
                 <li><a href="<?= BASE_URL ?>/careers.php">Careers</a></li>
                 <li><a href="<?= BASE_URL ?>/contact.php">Contact Us</a></li>
                 <li><a href="<?= BASE_URL ?>/safety-data-sheets.php">Safety Data Sheets</a></li>
-                <li><a href="<?= BASE_URL ?>/dashboard/">Employee Login</a></li>
             </ul>
         </div>
     </div>
 
     <div class="site-footer__bottom container">
-        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars(SITE_NAME) ?>. All rights reserved. &middot; <a href="<?= BASE_URL ?>/privacy.php">Privacy Policy</a></p>
+        <?php // No full stop after the name: SITE_NAME already ends with one ("Inc."). ?>
+        <p>&copy; <?= date('Y') ?> <?= htmlspecialchars(SITE_NAME) ?> All rights reserved. &middot; <a href="<?= BASE_URL ?>/privacy.php">Privacy Policy</a></p>
     </div>
 </footer>
 

@@ -4,6 +4,12 @@ on:
   push:
     branches: [master]
 
+# One upload at a time: a second push waits for the first to finish. Never
+# cancel a running one, a half-finished upload would leave the live site mixed.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: FTP deploy
@@ -11,6 +17,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # A typo in any PHP file stops the deploy here, before anything reaches the
+      # live site. The log shows the file and line. includes/vendor/ is skipped
+      # (outside code). php -l exits with 255 on a typo, which would make xargs
+      # quit at the first one; "exit 1" lets it list them all and still fail.
+      - name: Check PHP for typos
+        run: |
+          find . -name '*.php' -not -path './includes/vendor/*' -print0 | xargs -0 -n1 sh -c 'php -d display_errors=1 -l "$0" || exit 1'
 
       - name: Deploy over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

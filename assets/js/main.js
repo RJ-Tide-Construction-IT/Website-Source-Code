@@ -135,6 +135,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (slide.hasAttribute('role')) slide.tabIndex = on ? 0 : -1;
     }
 
+    // Every photo after the first waits in data-src (includes/photo-sections.php)
+    // and starts downloading here, the first time it's needed.
+    function load(index) {
+      var slide = slides[(index + slides.length) % slides.length];
+      if (!slide.dataset.src) return;
+      slide.src = slide.dataset.src;
+      slide.removeAttribute('data-src');
+    }
+
     function show(index) {
       slides[current].classList.remove('is-active');
       setTab(slides[current], false);
@@ -143,6 +152,10 @@ document.addEventListener('DOMContentLoaded', function () {
       slides[current].classList.add('is-active');
       setTab(slides[current], true);
       dots[current] && dots[current].classList.add('is-active');
+      // This photo, plus the ones either side so the next click is instant.
+      load(current);
+      load(current + 1);
+      load(current - 1);
     }
 
     function restartTimer() {
@@ -167,6 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
     el.addEventListener('focusin', function () { focused = true; restartTimer(); });
     el.addEventListener('focusout', function () { focused = false; restartTimer(); });
 
+    load(1);
     restartTimer();
   });
 });
@@ -189,8 +203,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function render() {
     var img = currentGroup[currentIndex];
-    // Small thumbnail copies carry the full-size photo's address in data-full.
-    overlayImg.src = img.dataset.full || img.src;
+    // Small thumbnail copies carry the full-size photo's address in data-full;
+    // slideshow photos that haven't been shown yet have theirs in data-src.
+    overlayImg.src = img.dataset.full || img.dataset.src || img.src;
     overlayImg.alt = img.alt || '';
     var multi = currentGroup.length > 1;
     if (prevBtn) prevBtn.hidden = !multi;

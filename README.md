@@ -13,9 +13,11 @@ exactly which file to open for common edits.
 - ["I want to change...", quick lookup](#i-want-to-change-quick-lookup)
 - [Requirements](#requirements)
 - [Previewing your changes before they go live](#previewing-your-changes-before-they-go-live)
+- [Publishing your changes](#publishing-your-changes)
 - [How the pages fit together](#how-the-pages-fit-together)
 - [Full folder guide](#full-folder-guide)
 - [Editing the project galleries](#editing-the-project-galleries)
+- [Changing jobs without the dashboard](#changing-jobs-without-the-dashboard)
 - [Employee Dashboard](#employee-dashboard)
   - [Setup (one time)](#employee-dashboard-setup-one-time)
   - [Testing it on your own computer](#testing-the-dashboard-on-your-own-computer)
@@ -38,9 +40,9 @@ exactly which file to open for common edits.
 | Change the Privacy Policy (e.g. after adding a new tracking or form service) | [privacy.php](privacy.php), and update its "Last updated" date at the top |
 | Change or switch off Google Analytics / Microsoft Clarity | GA4_MEASUREMENT_ID / CLARITY_PROJECT_ID in [includes/config.php](includes/config.php), '' switches one off. Both start once a visitor first taps, scrolls or types, or 3 seconds after the page finishes loading, so they don't slow pages down; someone who leaves before then without touching anything isn't counted. Never on dashboard pages. |
 | Change a service page (Concrete, Agricultural, Industrial Maintenance) | the matching file in [services/](services/) |
-| Add a new job posting | Employee Dashboard > **Job Postings** > **Add a job posting** (Admins), no code changes needed |
-| Edit or delete any job posting | Employee Dashboard > **Job Postings** > **Edit** (Admins), no code changes needed |
-| Stop listing a position you're not hiring for right now | Sign in to the Employee Dashboard (`/dashboard/`) open **Job Postings**, and click **Stop hiring** on that position (Office and Admins), no code changes needed |
+| Add a new job posting | [includes/default-job-postings.php](includes/default-job-postings.php), see [Changing jobs without the dashboard](#changing-jobs-without-the-dashboard) |
+| Edit or delete any job posting | same file, see [Changing jobs without the dashboard](#changing-jobs-without-the-dashboard) |
+| Start or stop listing a position | same file: set that job's `'open'` line to `true` (hiring) or `false` (not hiring), then commit and push to `master` |
 | Give an employee more dashboard access, or turn off someone's access | Employee Dashboard > **Users** (Admins only) |
 | Change what each dashboard role can do, or who is always an Admin | `DASHBOARD_ROLES` / `DASHBOARD_ADMIN_EMAILS` in [includes/config.php](includes/config.php) |
 | Change the EEO / Work Authorization / Other Duties wording on job postings | [includes/job-posting-standard-sections.php](includes/job-posting-standard-sections.php) (shared by every posting that shows them) |
@@ -90,6 +92,21 @@ looks right before it's published.
 
 Refresh the browser after saving a file to see your change.
 
+## Publishing your changes
+
+Commit and push to `master`, and GitHub uploads the site by itself
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). You can watch it
+under the **Actions** tab on GitHub.
+
+- **Typo check first:** every PHP file is checked for typos such as a missing
+  quote, comma or semicolon. If there is one, nothing is uploaded and the live site
+  stays as it was. Open the failed run's "Check PHP for typos" step to see
+  the file and line, fix it, and push again. It can't spot wrong wording or a
+  broken layout, so still preview your changes first.
+- **One upload at a time:** a second push waits for the first to finish. If you
+  push again while one is waiting, the waiting one shows as "Cancelled". That's
+  fine, the newest push includes everything.
+
 ## How the pages fit together
 
 Every page (like `index.php` or `about.php`) is a full HTML page, but three
@@ -136,9 +153,8 @@ includes/              shared pieces every page uses
   photo-sections.php       shared renderer for the photo galleries on the
                             Projects sub-pages, see "Editing the project
                             galleries" below
-  default-job-postings.php the 11 original job postings, the starting point
-                            for the dashboard's Job Postings page, see
-                            "Employee Dashboard" below
+  default-job-postings.php every job posting while the dashboard isn't in use,
+                            see "Changing jobs without the dashboard" below
   job-posting-header.php    hero + back-link/Apply-Now/job-meta markup (and the
                             "not hiring" note on closed postings) and
   job-posting-footer.php    closing Apply button for a job posting page
@@ -245,17 +261,56 @@ remove, or re-caption a photo, edit that page's `$sections` array, nothing
 else needs to change:
 
 - A category with 2+ photos renders as an auto-advancing slideshow with
-  arrows and dots.
+  arrows and dots. Only the first two photos load with the page, the rest load
+  just before they're shown, so a long gallery doesn't slow the page down.
 - A category with exactly 1 photo renders as a single enlarged photo, no
   controls (there'd be nothing to navigate to).
 - A category with 0 photos (`'photos' => []`) renders just its `'note'` text,
   e.g. "Photos for this section are coming soon."
 - `'note'` is optional on any category (a short line shown under its title).
 
+## Changing jobs without the dashboard
+
+While the Employee Dashboard isn't in use, jobs are changed in
+[includes/default-job-postings.php](includes/default-job-postings.php). Each job is
+one block, from its short name (e.g. `'foreman' => [`) to the `],` that closes
+it. Make the change, preview it, then commit and push to `master`.
+
+- **Start or stop hiring:** set the job's `'open'` line to `true` or `false`.
+  `true` lists it on the Careers page and in the application's position list.
+  `false` removes it from both; anyone with the link still sees the posting,
+  with a "not hiring" note.
+- **Edit:** change the text between the quotes, or the description between
+  `<<<'TEXT'` and `TEXT,`. In the description, `# ` starts a heading, `## ` a
+  smaller heading, `- ` a bullet point, and a blank line a new paragraph. An
+  apostrophe in the quoted lines (title, salary) needs a backslash: `\'`. The
+  description doesn't need one.
+- **Add:** copy a whole block and paste it after another one. Give it a new short
+  name (small letters, numbers and dashes, it becomes the web address) and a
+  title no other job uses.
+- **Delete:** `'open' => false` is usually enough. Removing the block makes its
+  old links show "Position Not Found".
+
+**If a change doesn't show up,** something was saved on the dashboard, which wins
+over this file. Look in `uploads/dashboard/` (on the live server, or on your own
+computer if you've tested the dashboard there) for `job-openings.json` (which
+jobs are open) and `job-postings.json` (the posting text). Deleting them makes
+this file count again, but loses what was saved on the dashboard.
+
 ## Employee Dashboard
 
-Employees sign in at **https://rjtide.com/dashboard/** (also linked as "Employee
-Login" in the footer) in one of two ways:
+**Not in use for now (unlinked since December 2026).** The pages are still at
+https://rjtide.com/dashboard/, but nothing on the site links to them and sign-in
+isn't set up on the live server. Until it is, change jobs as described in
+[Changing jobs without the dashboard](#changing-jobs-without-the-dashboard). To
+bring it back, do the one-time setup below, then put this line back in
+[includes/footer.php](includes/footer.php), right after the Safety Data Sheets line:
+
+```
+<li><a href="<?= BASE_URL ?>/dashboard/">Employee Login</a></li>
+```
+
+Employees sign in at **https://rjtide.com/dashboard/** in one of two ways:
 
 - **Sign in with Microsoft**: office staff, with their RJ Tide Microsoft 365
   account. When IT disables someone's Microsoft 365 account, their dashboard
@@ -306,9 +361,10 @@ unique (they're how the openings list and the application tell jobs apart).
 Changing a title keeps the same web address.
 
 The originals' starting text lives in
-[includes/default-job-postings.php](includes/default-job-postings.php). Once a
-posting is saved or deleted on the dashboard, that saved version is used
-instead, so editing the file afterwards has no effect on that posting.
+[includes/default-job-postings.php](includes/default-job-postings.php). Once
+anything is saved or deleted on the Job Postings page, the dashboard's
+saved copy of every posting is used instead, so editing the file afterwards has
+no effect on the postings that existed then.
 
 **Safety Forms:** every employee can fill out an **Incident Report**, a
 **Near-Miss Report**, or a **Toolbox Talk Sign-In** on the dashboard. Each one

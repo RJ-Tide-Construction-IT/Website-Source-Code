@@ -16,7 +16,7 @@ $sections = [
     [
         'label'  => 'Decorative Concrete',
         'photos' => [
-            ['img' => 'special-projects/web/relief-panel.webp', 'caption' => 'Custom Statue of Saint Joseph', 'location' => 'Trinity Heights'],
+            ['img' => 'special-projects/web/relief-panel.webp', 'caption' => 'Bronze Relief Panel of a Baptism Scene Set in a Decorative Concrete Monument', 'location' => 'Trinity Heights'],
             ['img' => 'special-projects/web/chapel-engraved-floor.webp', 'caption' => 'Engraved Decorative Concrete Floor Around a Baptismal Font'],
         ],
     ],

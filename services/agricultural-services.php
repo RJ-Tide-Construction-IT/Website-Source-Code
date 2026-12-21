@@ -32,15 +32,15 @@ $subServices = [
 
         <div class="showcase-grid showcase-grid--thirds">
             <figure>
-                <img src="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-drawing-2-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-drawing-2.webp" width="800" height="518" alt="2D engineering drawing of the grain storage facility" loading="lazy">
-                <figcaption>Engineering Drawing</figcaption>
+                <img src="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-drawing-2-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-drawing-2.webp" width="800" height="518" alt="2D engineering drawing of a grain storage facility" loading="lazy">
+                <figcaption>Example Engineering Drawing</figcaption>
             </figure>
             <figure>
                 <img src="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-3d-render-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-3d-render.webp" width="800" height="518" alt="3D design concept of a grain handling and storage facility" loading="lazy">
                 <figcaption>3D Concept</figcaption>
             </figure>
             <figure>
-                <img src="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-reality-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-reality.webp" width="800" height="600" alt="Completed grain storage facility matching the original design" loading="lazy">
+                <img src="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-reality-thumb.webp" data-full="<?= BASE_URL ?>/assets/img/agriculture/web/design-build-reality.webp" width="800" height="600" alt="Completed grain storage facility matching the 3D design concept" loading="lazy">
                 <figcaption>Built Reality!</figcaption>
             </figure>
         </div>

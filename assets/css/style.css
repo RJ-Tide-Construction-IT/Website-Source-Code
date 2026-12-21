@@ -284,7 +284,8 @@ ul { padding-left: 1.25em; }
   color: var(--color-white);
   border: none;
   border-radius: var(--radius);
-  font-weight: 600;
+  font: inherit; /* browsers give <button> their own small Arial; this makes it match the link buttons */
+  font-weight: 600; /* must stay below "font", which resets it */
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -292,6 +293,8 @@ ul { padding-left: 1.25em; }
 .btn--outline { background: transparent; border: 2px solid var(--color-white); color: var(--color-white); }
 .btn--outline:hover { background: var(--color-red); border-color: var(--color-red); color: var(--color-white); }
 .btn--nav-cta { padding: 0.5em 1.25em; font-size: 0.95rem; white-space: nowrap; flex-shrink: 0; }
+/* White in every state: the menu's own link colours (.main-nav a, below) would otherwise win on this button. */
+.main-nav .btn--nav-cta,
 .main-nav .btn--nav-cta:hover { color: var(--color-white); }
 /* A form button that's been pressed and is waiting on the server (see "Sending..." in main.js). */
 .btn:disabled { opacity: 0.7; cursor: wait; }
@@ -592,6 +595,7 @@ section { padding: 64px 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  background: var(--color-near-black); /* only seen while a photo is still downloading */
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.8s ease;
