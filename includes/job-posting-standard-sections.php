@@ -1,6 +1,7 @@
         <?php
         // Standard closing sections shown at the end of any job posting with
-        // "Add the standard ... sections" checked on the dashboard. Edit the
+        // 'standard_sections' => true (in includes/default-job-postings.php, or the
+        // "Add the standard ... sections" box on the dashboard). Edit the
         // wording here once and every such posting picks it up.
         ?>
         <h3>Work Authorization / Security Clearance (if applicable)</h3>

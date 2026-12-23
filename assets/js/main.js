@@ -111,13 +111,49 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-document.addEventListener('DOMContentLoaded', function () {
-  // Slideshows advance on their own, but not for visitors who've asked their
-  // device for reduced motion, and they pause while the mouse is over one or
-  // keyboard focus is inside it (same as the vendor carousel). Only the slide
-  // that's showing can be reached with Tab.
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Visitors who've asked their device for less motion: slideshows and the vendor
+// carousel don't move on their own, and videos don't play by themselves.
+var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Moves a slideshow or carousel along by itself: calls step() every `ms`
+// milliseconds, but only while it's worth it. It stays still for reduced
+// motion, while the mouse is over it or keyboard focus is inside it, while
+// it's scrolled off screen, and while the browser tab is in the background
+// (no point using the phone's processor, and slowing taps, for something
+// nobody can see). canRun (optional) is one more "only if". Returns restart(),
+// which the arrows and dots call after a click so the next automatic step
+// waits a full `ms`.
+function autoAdvance(el, ms, step, canRun) {
+  var timer = null;
+  var hovering = false;
+  var focused = false;
+  // Browsers too old for IntersectionObserver count it as always on screen.
+  var onScreen = !('IntersectionObserver' in window);
+
+  function restart() {
+    clearInterval(timer);
+    timer = null;
+    if (reduceMotion || hovering || focused || !onScreen || document.hidden || (canRun && !canRun())) return;
+    timer = setInterval(step, ms);
+  }
+
+  el.addEventListener('mouseenter', function () { hovering = true; restart(); });
+  el.addEventListener('mouseleave', function () { hovering = false; restart(); });
+  el.addEventListener('focusin', function () { focused = true; restart(); });
+  el.addEventListener('focusout', function () { focused = false; restart(); });
+  document.addEventListener('visibilitychange', restart);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      restart();
+    }).observe(el);
+  }
+  restart();
+  return restart;
+}
+
+// Gallery slideshows (includes/photo-sections.php). They move along by themselves (autoAdvance above), and only the slide that's showing can be reached with Tab.
+document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.slideshow').forEach(function (el) {
     var slides = el.querySelectorAll('.slideshow__slide');
     var dots = el.querySelectorAll('.slideshow__dot');
@@ -126,9 +162,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (slides.length < 2) return;
 
     var current = 0;
-    var timer = null;
-    var hovering = false;
-    var focused = false;
 
     // Photos that open in the photo viewer can be reached with Tab, but only the one showing.
     function setTab(slide, on) {
@@ -158,30 +191,19 @@ document.addEventListener('DOMContentLoaded', function () {
       load(current - 1);
     }
 
-    function restartTimer() {
-      if (timer) clearInterval(timer);
-      timer = null;
-      if (reduceMotion || hovering || focused) return;
-      timer = setInterval(function () { show(current + 1); }, 4500);
-    }
+    var restart = autoAdvance(el, 4500, function () { show(current + 1); });
 
     dots.forEach(function (dot, i) {
       dot.addEventListener('click', function () {
         show(i);
-        restartTimer();
+        restart();
       });
     });
 
-    if (prevBtn) prevBtn.addEventListener('click', function () { show(current - 1); restartTimer(); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); restartTimer(); });
-
-    el.addEventListener('mouseenter', function () { hovering = true; restartTimer(); });
-    el.addEventListener('mouseleave', function () { hovering = false; restartTimer(); });
-    el.addEventListener('focusin', function () { focused = true; restartTimer(); });
-    el.addEventListener('focusout', function () { focused = false; restartTimer(); });
+    if (prevBtn) prevBtn.addEventListener('click', function () { show(current - 1); restart(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); restart(); });
 
     load(1);
-    restartTimer();
   });
 });
 
@@ -227,22 +249,18 @@ document.addEventListener('DOMContentLoaded', function () {
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  function showNext() {
+  // Moves through the open set of photos: +1 for the next, -1 for the previous,
+  // wrapping round at either end.
+  function step(delta) {
     if (currentGroup.length < 2) return;
-    currentIndex = (currentIndex + 1) % currentGroup.length;
-    render();
-  }
-
-  function showPrev() {
-    if (currentGroup.length < 2) return;
-    currentIndex = (currentIndex - 1 + currentGroup.length) % currentGroup.length;
+    currentIndex = (currentIndex + delta + currentGroup.length) % currentGroup.length;
     render();
   }
 
   var galleryContainers = ['.slideshow', '.showcase-grid', '.subsection-photo'];
   document.querySelectorAll('.slideshow__slide, .showcase-grid img, .subsection-photo img').forEach(function (img) {
     var container = img.closest(galleryContainers.join(', '));
-    var group = container ? Array.prototype.slice.call(container.querySelectorAll('img')) : [img];
+    var group = container ? Array.from(container.querySelectorAll('img')) : [img];
     // Keyboard users can Tab to each photo and open it with Enter or Space.
     // Slideshow photos that aren't showing are skipped (the slideshow code
     // above moves this along as slides change).
@@ -260,18 +278,17 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   closeBtn.addEventListener('click', closeLightbox);
-  if (prevBtn) prevBtn.addEventListener('click', showPrev);
-  if (nextBtn) nextBtn.addEventListener('click', showNext);
-  // Tapping the dark background or the photo itself closes it (the X and
-  // arrows are buttons with their own jobs). Keyboard: Escape, as before.
+  if (prevBtn) prevBtn.addEventListener('click', function () { step(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { step(1); });
+  // Tapping the dark background or the photo itself closes it (the X and arrows are buttons with their own jobs). On a keyboard, Escape closes it and the left/right arrow keys step through the photos.
   overlay.addEventListener('click', function (e) {
     if (e.target === overlay || e.target === overlayImg) closeLightbox();
   });
   document.addEventListener('keydown', function (e) {
     if (!overlay.classList.contains('is-open')) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowRight') showNext();
-    if (e.key === 'ArrowLeft') showPrev();
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
     // Keep Tab inside the open photo viewer.
     if (e.key === 'Tab') {
       var focusable = [closeBtn, prevBtn, nextBtn].filter(function (b) { return b && !b.hidden; });
@@ -283,8 +300,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   // Infinite-feeling loop: the track holds the real slides followed by a
   // hidden clone of the same slides (see includes/vendor-carousel.php).
   // Scrolling forward past the real slides lands on the clone, which looks
@@ -302,12 +317,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var index = 0;
     var stepPx = 0;
     var canLoop = false;
-    var timer = null;
-    var hovering = false;
-    var focused = false;
-    // Only moves while on screen and while the tab is in front, so it isn't using
-    // the phone's processor (and slowing taps) for something nobody can see.
-    var onScreen = !('IntersectionObserver' in window);
     var measuredWidth = 0;
     var resizePending = false;
 
@@ -356,27 +365,13 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Starts (or restarts) the automatic advance, unless something says to stay still.
-    function restart() {
-      if (timer) { clearInterval(timer); timer = null; }
-      if (reduceMotion || !canLoop || hovering || focused || !onScreen || document.hidden) return;
-      timer = setInterval(next, parseInt(el.dataset.interval, 10) || 5000);
-    }
+    // Moves along by itself every data-interval milliseconds (5 seconds if not
+    // set), but only when there are more logos than fit (see autoAdvance above).
+    measure();
+    var restart = autoAdvance(el, parseInt(el.dataset.interval, 10) || 5000, next, function () { return canLoop; });
 
     if (nextBtn) nextBtn.addEventListener('click', function () { next(); restart(); });
     if (prevBtn) prevBtn.addEventListener('click', function () { prev(); restart(); });
-
-    el.addEventListener('mouseenter', function () { hovering = true; restart(); });
-    el.addEventListener('mouseleave', function () { hovering = false; restart(); });
-    el.addEventListener('focusin', function () { focused = true; restart(); });
-    el.addEventListener('focusout', function () { focused = false; restart(); });
-    document.addEventListener('visibilitychange', restart);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        onScreen = entries[entries.length - 1].isIntersecting;
-        restart();
-      }).observe(el);
-    }
 
     // Measure again after the window changes size, at most once per frame and only
     // if the width really changed (phone browsers fire "resize" while scrolling as
@@ -389,9 +384,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (viewport.clientWidth !== measuredWidth) { measure(); restart(); }
       });
     });
-
-    measure();
-    restart();
   });
 });
 
@@ -433,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   var videos = document.querySelectorAll('video[data-play-when-visible]');
   if (!videos.length || !('IntersectionObserver' in window)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reduceMotion) return;
 
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {

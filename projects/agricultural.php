@@ -1,7 +1,8 @@
 <?php
 $pageTitle = 'Agricultural Projects';
 $pageDescription = 'Photos of RJ Tide Construction agricultural work, grain storage and handling, industrial maintenance, and millwright services.';
-require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
+$heroTitle = 'Agricultural';
+$heroImage = 'agriculture/web/design-build-reality.webp';
 
 $sections = [
     [
@@ -24,16 +25,5 @@ $sections = [
         ],
     ],
 ];
-?>
 
-<?php page_hero('Agricultural', 'agriculture/web/design-build-reality.webp'); ?>
-
-<section>
-    <div class="container">
-        <a href="<?= BASE_URL ?>/projects.php" class="back-link">&larr; Back to Projects</a>
-
-        <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php'; ?>
-    </div>
-</section>
-
-<?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>
+require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php';

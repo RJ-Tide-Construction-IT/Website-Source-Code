@@ -1,11 +1,12 @@
 <?php
-// Cloudflare Turnstile, the "are you human?" check on public forms.
-// Keys come from includes/secrets.php (TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY).
-// Until both are filled in, the check is switched off and forms work as before.
+// Spam protection for the public forms (Contact and Job Application), two layers:
+//   - a hidden "honeypot" box that people never see but bots fill in
+//   - Cloudflare Turnstile, the "Verify you are human" check. Keys come from
+//     includes/secrets.php (TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY); until
+//     both are filled in, this check is switched off and forms work without it.
 //
-// On a form page, call turnstile_widget() inside the <form>, just above the
-// submit button. In its handler, reject the submission if turnstile_passed()
-// returns false.
+// On a form page, call spam_check_fields() inside the <form>, just above the
+// submit button. In its handler, call reject_spam() before saving or emailing anything.
 if (is_file(__DIR__ . '/secrets.php')) {
     require_once __DIR__ . '/secrets.php';
 }
@@ -13,6 +14,16 @@ require_once __DIR__ . '/http.php';
 
 function turnstile_enabled(): bool {
     return setting('TURNSTILE_SITE_KEY') !== '' && setting('TURNSTILE_SECRET_KEY') !== '';
+}
+
+// The honeypot box plus the human check, printed inside the form.
+function spam_check_fields(): void { ?>
+<div class="honeypot" aria-hidden="true">
+    <label for="website">Leave blank</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+</div>
+<?php
+    turnstile_widget();
 }
 
 // The checkbox widget plus Cloudflare's script. Prints nothing when switched off.
@@ -27,6 +38,19 @@ function turnstile_widget(): void {
        . (site_theme() ? ' data-theme="' . site_theme() . '"' : '') . '></div>'
        . "</div>\n"
        . '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' . "\n";
+}
+
+// The form handler's side: sends the visitor back to $formUrl (the form's page,
+// e.g. BASE_URL . '/contact.php') unless both checks pass. A bot that filled in
+// the honeypot is told "sent", so it doesn't try again, and nothing is saved or
+// emailed. A failed human check goes back with ?error=captcha.
+function reject_spam(string $formUrl): void {
+    if (!empty($_POST['website'])) {
+        redirect($formUrl . '?sent=1');
+    }
+    if (!turnstile_passed()) {
+        redirect($formUrl . '?error=captcha');
+    }
 }
 
 // Asks Cloudflare, server-to-server, whether this submission passed. Always

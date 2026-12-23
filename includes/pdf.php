@@ -1,7 +1,7 @@
 <?php
 // Builds a PDF from HTML with the dompdf library (includes/vendor/). Shared by
 // the job application PDF (application-pdf.php) and the dashboard's safety form
-// PDFs (dashboard/safety-forms.php), so both are locked down the same way:
+// PDFs (includes/dashboard/safety-forms.php), so both are locked down the same way:
 // it never fetches web addresses, never runs PHP, and can only read files
 // inside includes/ (like the logo).
 

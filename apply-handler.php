@@ -23,22 +23,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(BASE_URL . '/employment.php');
 }
 
-// Honeypot
-if (!empty($_POST['website'])) {
-    redirect_with(['sent' => 1]);
-}
-
 // When everything sent together is over the server's post_max_size, PHP throws all
 // of it away, including the human check's answer. Say the file is too big rather
-// than "confirm you're a person".
+// than "confirm you're a person". Checked first: with nothing posted, the spam
+// trap can't have been filled in anyway.
 if (!$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     redirect_with(['error' => 'file']);
 }
 
-// Cloudflare Turnstile: nothing is saved or emailed unless the human check passed.
-if (!turnstile_passed()) {
-    redirect_with(['error' => 'captcha']);
-}
+// Spam checks (includes/turnstile.php): nothing is saved or emailed unless they pass.
+reject_spam(BASE_URL . '/employment.php');
 
 $name     = posted_text($_POST, 'name');
 $email    = posted_text($_POST, 'email');
@@ -57,9 +51,11 @@ if ($name === '' || $phone === '' || !in_array($position, $validPositions, true)
 }
 
 // Resumes and the applications.csv backup log both live under uploads/.
+// The @s here and below matter: a PHP warning printed here would stop the
+// redirects that follow (same as save_unsent() in includes/mailer.php).
 $uploadDir = $_SERVER['DOCUMENT_ROOT'] . '/uploads/resumes/';
 if (!is_dir($uploadDir)) {
-    mkdir($uploadDir, 0755, true);
+    @mkdir($uploadDir, 0755, true);
 }
 
 // Resume is optional now that the form captures full employment history
@@ -111,7 +107,9 @@ $csvSafe = function ($v) {
     return '"' . str_replace('"', '""', $v) . '"';
 };
 $logLine = implode(',', array_map($csvSafe, [date('c'), $name, $email, $phone, $position, $safeName ?? '']));
-file_put_contents($uploadDir . '../applications.csv', $logLine . "\n", FILE_APPEND | LOCK_EX);
+if (@file_put_contents($uploadDir . '../applications.csv', $logLine . "\n", FILE_APPEND | LOCK_EX) === false) {
+    error_log('apply-handler: could not add this application to uploads/applications.csv');
+}
 
 // --- Build the language proficiency lines ---
 $languageLine = function (string $prefix, string $languageLabel) {

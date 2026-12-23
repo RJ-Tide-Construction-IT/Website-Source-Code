@@ -5,7 +5,8 @@ require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/turnstile.php';
 
 // Same job list careers.php uses, filtered to only the positions currently
-// open (switched on the Employee Dashboard), so an applicant can't select a
+// open (each job's 'open' line in includes/default-job-postings.php, or the
+// Employee Dashboard when that's in use), so an applicant can't select a
 // posting that isn't actually being hired for. 'Other' is appended since
 // it's not a real posting, just a catch-all for anyone else applying.
 $openJobs = array_filter(jobs_with_status(), fn($job) => $job['open']);
@@ -273,17 +274,11 @@ $errorMessages = [
             <div class="form-field">
                 <label class="checkbox-option checkbox-option--strong">
                     <input type="checkbox" name="certify" value="1" required>
-                    I certify that the information provided in this application is complete and true
-                    to the best of my knowledge, and I authorize RJ Tide Construction to verify it with
-                    the references, schools, and employers listed above. <span class="required-mark" aria-hidden="true">*</span>
+                    <?= htmlspecialchars(APPLICATION_CERTIFICATION) ?> <span class="required-mark" aria-hidden="true">*</span>
                 </label>
             </div>
 
-            <div class="honeypot" aria-hidden="true">
-                <label for="website">Leave blank</label>
-                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-            </div>
-            <?php turnstile_widget(); ?>
+            <?php spam_check_fields(); ?>
             <button type="submit" class="btn" data-sending>Submit Application</button>
         </form>
     </div>

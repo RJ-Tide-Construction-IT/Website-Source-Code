@@ -5,7 +5,8 @@ require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
 
 // The job list (includes/job-postings.php) is shared with employment.php's
 // Position dropdown. Postings are edited, and switched between hiring and not
-// hiring, on the Employee Dashboard's Job Postings page.
+// hiring, in includes/default-job-postings.php (or on the Employee Dashboard's
+// Job Postings page, when that's in use).
 $jobs = jobs_with_status();
 ?>
 

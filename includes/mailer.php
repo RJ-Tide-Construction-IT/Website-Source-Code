@@ -2,7 +2,12 @@
 // Sends transactional email via the Brevo HTTP API instead of PHP's mail(), which
 // can't be tested locally, depends on the host having sendmail configured, and
 // tends to land in spam with no SPF/DKIM alignment.
-require_once __DIR__ . '/secrets.php';
+// Keys come from includes/secrets.php. If that file is missing, every key counts
+// as blank (setting() in config.php), so emails aren't sent and the forms save
+// them in uploads/unsent/ instead of crashing.
+if (is_file(__DIR__ . '/secrets.php')) {
+    require_once __DIR__ . '/secrets.php';
+}
 require_once __DIR__ . '/http.php';
 
 /**

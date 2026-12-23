@@ -3,5 +3,4 @@
 // links and search results still work. Millwright work is now on the
 // Industrial Maintenance page.
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/config.php';
-header('Location: ' . BASE_URL . '/services/ag-industrial-maintenance.php', true, 301);
-exit;
+redirect(BASE_URL . '/services/ag-industrial-maintenance.php', true);

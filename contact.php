@@ -73,12 +73,7 @@ $preselected = posted_text($_GET, 'interest');
                     <label for="message">Message <span class="required-mark" aria-hidden="true">*</span></label>
                     <textarea id="message" name="message" required></textarea>
                 </div>
-                <!-- honeypot field: real users never fill this in -->
-                <div class="honeypot" aria-hidden="true">
-                    <label for="website">Leave blank</label>
-                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-                </div>
-                <?php turnstile_widget(); ?>
+                <?php spam_check_fields(); ?>
                 <button type="submit" class="btn" data-sending>Send Message</button>
             </form>
 

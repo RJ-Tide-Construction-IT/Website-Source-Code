@@ -47,11 +47,13 @@ exactly which file to open for common edits.
 | Change what each dashboard role can do, or who is always an Admin | `DASHBOARD_ROLES` / `DASHBOARD_ADMIN_EMAILS` in [includes/config.php](includes/config.php) |
 | Change the EEO / Work Authorization / Other Duties wording on job postings | [includes/job-posting-standard-sections.php](includes/job-posting-standard-sections.php) (shared by every posting that shows them) |
 | Add/remove a checkbox on the job application (licenses, physical requirements, experience), or change its answer levels, languages, education rows, or number of employers | the `APPLICATION_...` lists in [includes/config.php](includes/config.php) |
+| Change the "I certify..." statement at the end of the job application | `APPLICATION_CERTIFICATION` in [includes/config.php](includes/config.php) (the form and the printable PDF both use it) |
 | Change the layout of the printable PDF attached to each job application email | [includes/application-pdf.php](includes/application-pdf.php), see "Printable application PDF" below |
 | Add, remove, or edit a photo on the Projects page | the `$sections` array at the top of the matching file in [projects/](projects/), see below |
 | Change colors, fonts, or overall look | [assets/css/style.css](assets/css/style.css) (light colours in the list at the top, dark-mode colours in the two matching lists right below it, see "Dark mode") |
 | Change the mobile menu, light/dark button, slideshow, or image lightbox behavior | [assets/js/main.js](assets/js/main.js) |
 | Change what's in the top menu bar on every page | `$GLOBALS['MAIN_NAV']` inside [includes/config.php](includes/config.php) |
+| Change the list of services on the homepage, in the footer, and in the sitemap | `$GLOBALS['SERVICES']` inside [includes/config.php](includes/config.php) ('Label' => page address). The top menu has its own list, `MAIN_NAV` |
 | Change who receives contact form emails (by department) | the `CONTACT_EMAIL_...` settings in [includes/config.php](includes/config.php) |
 | Find a contact message or application whose email couldn't be sent | `uploads/unsent/` on the live server (FTP or the hosting file manager). Each is one text file, with who it was for at the top. Delete it once dealt with. Nobody is alerted, so check it if email has had trouble |
 | Change the largest resume size | `RESUME_MAX_BYTES` in [includes/config.php](includes/config.php). The server's own PHP limit wins if it's lower, so to go higher also raise `upload_max_filesize` and `post_max_size` in the hosting settings |
@@ -115,7 +117,7 @@ once:
 
 - **[includes/header.php](includes/header.php)**, the top of every page: logo, address and phone number, menu bar. The address opens Google Maps. On phones the address hides but the phone number stays, as a tap-to-call button; on computers with a mouse the number is plain text instead (the homepage banner's Call button does the same). Pages are sent compressed so they load faster.
 - **[includes/footer.php](includes/footer.php)**, the bottom of every page: address (opens Google Maps), email, page links, the cookie notice.
-- **[includes/config.php](includes/config.php)**, site-wide facts (phone number, email, address, the menu links) plus a couple of small logo lists. Change a value here and it updates everywhere it's used.
+- **[includes/config.php](includes/config.php)**, site-wide facts (phone number, email, address, the menu and service links) plus a couple of small logo lists. Change a value here and it updates everywhere it's used.
 
 ## Full folder guide
 
@@ -136,28 +138,25 @@ safety-data-sheets/    one tiny page for each Safety Data Sheet group, e.g.
 robots.txt, sitemap.php
                        tell Google what to index. When you add a new public
                        page, add it to the $pages list in sitemap.php (open
-                       job postings and Safety Data Sheet groups with PDFs
-                       are added automatically)
+                       job postings, the service pages, and Safety Data
+                       Sheet groups with PDFs are added automatically)
 
 includes/              shared pieces every page uses
   header.php             top of the page (logo, address + phone, menu)
   footer.php              bottom of the page (address, email, page links)
-  config.php              phone/email/address + menu links, edited in one place
+  config.php              phone/email/address, menu and service links, edited in one place
   mailer.php               sends emails for the contact/application forms
-  turnstile.php            the "Verify you are human" check on the contact
-                            and application forms, see "Contact and job
-                            application forms" below
+  turnstile.php            the spam checks on the contact and application
+                            forms (hidden spam trap + "Verify you are human"),
+                            see "Contact and job application forms" below
   secrets.php              private keys (email service, human check, etc.),
                             not in this repo, see "Contact and job
                             application forms" below
-  photo-sections.php       shared renderer for the photo galleries on the
-                            Projects sub-pages, see "Editing the project
-                            galleries" below
+  photo-sections.php       the shared layout of the photo gallery pages in
+                            projects/ (banner, Back to Projects link,
+                            slideshows), see "Editing the project galleries" below
   default-job-postings.php every job posting while the dashboard isn't in use,
                             see "Changing jobs without the dashboard" below
-  job-posting-header.php    hero + back-link/Apply-Now/job-meta markup (and the
-                            "not hiring" note on closed postings) and
-  job-posting-footer.php    closing Apply button for a job posting page
   build-right-way.php      "We Build the Right Way" section, shared by the
                             homepage and About page; each card links to a page (its 'href')
   associations.php         "Associations" logo strip, shared by the same two
@@ -183,11 +182,12 @@ services/              one file per service page (Concrete, Agricultural,
                         Maintenance page, and index.php sends anyone who opens
                         the folder itself to the homepage
 
-careers/                posting.php shows every job posting. The other files
-                        are the original postings' old addresses, kept so
-                        links already shared still work; each just redirects
-                        to posting.php. index.php sends anyone who opens the
-                        folder itself to the Careers page
+careers/                posting.php shows every job posting (its whole layout
+                        is in that one file). The other files are the original
+                        postings' old addresses, kept so links already shared
+                        still work; each just redirects to posting.php.
+                        index.php sends anyone who opens the folder itself to
+                        the Careers page
 
 projects/               supporting pages for the Projects section
                         (agricultural.php, concrete.php, special-projects.php).
@@ -255,10 +255,12 @@ uploads/                where submitted resumes and an applications.csv log
 [projects.php](projects.php) is the Projects overview page (the 3 cards linking out to
 each gallery). The galleries themselves, [projects/concrete.php](projects/concrete.php),
 [projects/agricultural.php](projects/agricultural.php), [projects/special-projects.php](projects/special-projects.php), each
-start with a `$sections` array listing that gallery's categories and photos,
-then hand off to the shared [includes/photo-sections.php](includes/photo-sections.php) to render them. To add,
-remove, or re-caption a photo, edit that page's `$sections` array, nothing
-else needs to change:
+set the page's title and Google description, its banner heading and photo
+(`$heroTitle`, `$heroImage`), and a `$sections` array listing that gallery's
+categories and photos, then hand off to the shared
+[includes/photo-sections.php](includes/photo-sections.php), which builds the whole
+page (banner, "Back to Projects" link, slideshows). To add, remove, or re-caption
+a photo, edit that page's `$sections` array, nothing else needs to change:
 
 - A category with 2+ photos renders as an auto-advancing slideshow with
   arrows and dots. Only the first two photos load with the page, the rest load
@@ -605,7 +607,7 @@ submissions by email through [Brevo](https://www.brevo.com/), handled by
   check and `apply-handler.php` all follow it, and it drops lower by itself if
   the server's PHP limits are lower. "Apply Now" on a job posting opens this form
   with that job already picked in the list.
-- **If an email can't be sent** (Brevo is down, or the key is missing), the visitor
+- **If an email can't be sent** (Brevo is down, or the key, or the whole `includes/secrets.php`, is missing), the visitor
   is told it was saved and asked to call, and the full message or application is
   saved as a text file in `uploads/unsent/` on the server, with who it was for
   at the top. Nobody is alerted, so look in that folder if email has had trouble,
@@ -624,7 +626,7 @@ submissions by email through [Brevo](https://www.brevo.com/), handled by
   note at the top of each form. To make another field required, add `required`
   to its input and the star to its label. A field turns red only after the
   visitor has tried it and left it wrong (or pressed Send with it empty).
-- **Spam protection, two layers on both forms:**
+- **Spam protection, two layers on both forms** (both in [includes/turnstile.php](includes/turnstile.php)):
   - a hidden "honeypot" field that bots fill in and people never see;
   - a [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/)
     "Verify you are human" box above the submit button
@@ -644,6 +646,8 @@ the hosting file manager) by copying
 |---|---|---|
 | `BREVO_API_KEY` | Brevo dashboard > **SMTP & API** > **API Keys** | form emails aren't sent; each one is saved in `uploads/unsent/` and the visitor is asked to call |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare dashboard > **Turnstile** > your widget | the human check is switched off, the forms still work |
+
+If `includes/secrets.php` is missing altogether, the forms behave as if every key were left blank.
 
 Turnstile only works on the hostnames listed on the widget in Cloudflare. To test
 it on your own computer, add `localhost` there; otherwise test on the live site.

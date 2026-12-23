@@ -1,7 +1,8 @@
 <?php
 $pageTitle = 'Specialty Concrete';
 $pageDescription = 'Photos of RJ Tide Construction decorative and specialty concrete work.';
-require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
+$heroTitle = 'Specialty Concrete';
+$heroImage = 'special-projects/web/chapel-facade.webp';
 
 // 'location' (optional) isn't shown on the page yet, it's recorded here so
 // it's ready if photo captions are ever added to the gallery.
@@ -21,16 +22,5 @@ $sections = [
         ],
     ],
 ];
-?>
 
-<?php page_hero('Specialty Concrete', 'special-projects/web/chapel-facade.webp'); ?>
-
-<section>
-    <div class="container">
-        <a href="<?= BASE_URL ?>/projects.php" class="back-link">&larr; Back to Projects</a>
-
-        <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php'; ?>
-    </div>
-</section>
-
-<?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>
+require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php';

@@ -1,7 +1,8 @@
 <?php
 $pageTitle = 'Concrete Projects';
 $pageDescription = 'Photos of RJ Tide Construction concrete work, flatwork, foundations, site concrete, and industrial and structural concrete.';
-require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
+$heroTitle = 'Concrete';
+$heroImage = 'concrete/web/concrete-hero.webp';
 
 // Section labels match the first four sub-service categories on
 // services/concrete-services.php. Its other two, Specialty and Decorative
@@ -35,16 +36,5 @@ $sections = [
         ],
     ],
 ];
-?>
 
-<?php page_hero('Concrete', 'concrete/web/concrete-hero.webp'); ?>
-
-<section>
-    <div class="container">
-        <a href="<?= BASE_URL ?>/projects.php" class="back-link">&larr; Back to Projects</a>
-
-        <?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php'; ?>
-    </div>
-</section>
-
-<?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>
+require $_SERVER['DOCUMENT_ROOT'] . '/includes/photo-sections.php';

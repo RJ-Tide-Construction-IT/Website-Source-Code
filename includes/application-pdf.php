@@ -213,9 +213,7 @@ function render_application_pdf(array $data, string $resumeNote): string {
 <div class="keep">
 <h2>Applicant Certification</h2>
 <p class="cert"><?= app_pdf_check(!empty($data['certify'])) ?>
-    I certify that the information provided in this application is complete and true to the best of my
-    knowledge, and I authorize RJ Tide Construction to verify it with the references, schools, and
-    employers listed above.</p>
+    <?= app_pdf_e(APPLICATION_CERTIFICATION) ?></p>
 <table class="grid">
     <tr><?= app_pdf_box('Applicant (signed electronically)', $t('name'), 65) ?><?= app_pdf_box('Date', $submitted->format('m/d/Y'), 35) ?></tr>
 </table>

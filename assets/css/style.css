@@ -209,11 +209,15 @@ h1, h2, h3, h4, h5, h6 {
 h1 { font-size: clamp(2rem, 4vw, 3rem); }
 h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 h3 { font-size: 1.4rem; }
-h4 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+/* Small uppercase headings: every h4, plus the "We Build the Right Way" card
+   titles and the Address / Phone / Email labels on the Contact page. */
+h4,
+.feature-grid .card h3,
+.contact-details h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
 p { margin: 0 0 1em; }
 a { color: var(--color-accent); text-decoration: none; }
-a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+a:hover, a:focus-visible { color: var(--color-accent-hover); text-decoration: underline; }
 img { max-width: 100%; height: auto; display: block; }
 
 /* "Skip to main content": hidden until a keyboard user tabs to it (it's the
@@ -235,8 +239,10 @@ main:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 /* Photos in boxes that crop their edges get the outline drawn just inside. */
 .slideshow__slide:focus-visible,
-.showcase-grid img:focus-visible,
 .subsection-photo img:focus-visible { outline-offset: -3px; }
+/* On always-dark backgrounds (banner photos, dark sections, footer, cookie notice,
+   photo viewer, holiday strip) the red ring is faint in light mode, so it's white there. */
+.hero :focus-visible, .page-hero :focus-visible, .section--dark :focus-visible, .site-footer :focus-visible, .cookie-banner :focus-visible, .lightbox-overlay :focus-visible, .holiday-strip :focus-visible { outline-color: var(--color-white); }
 /* Text for screen readers only, e.g. "(PDF, opens in new tab)". */
 .visually-hidden {
   position: absolute;
@@ -289,17 +295,34 @@ ul { padding-left: 1.25em; }
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.btn:hover { background: var(--color-red-dark); color: var(--color-white); text-decoration: none; }
+.btn:hover, .btn:focus-visible { background: var(--color-red-dark); color: var(--color-white); text-decoration: none; }
+/* White outline, for buttons on dark banners and photos. */
 .btn--outline { background: transparent; border: 2px solid var(--color-white); color: var(--color-white); }
-.btn--outline:hover { background: var(--color-red); border-color: var(--color-red); color: var(--color-white); }
+.btn--outline:hover, .btn--outline:focus-visible { background: var(--color-red); border-color: var(--color-red); color: var(--color-white); }
+/* Dark outline, for a second button on a light page (404 page, dashboard). */
+.btn--outline-dark { background: transparent; border: 2px solid var(--color-heading); color: var(--color-heading); }
+.btn--outline-dark:hover, .btn--outline-dark:focus-visible { background: var(--color-strong-bg); border-color: var(--color-strong-bg); color: var(--color-white); }
+/* Smaller button (cookie notice "Got it", dashboard tables). */
+.btn--sm { padding: 0.5em 1.25em; font-size: 0.9rem; }
+/* "Contact" at the end of the header menu. */
 .btn--nav-cta { padding: 0.5em 1.25em; font-size: 0.95rem; white-space: nowrap; flex-shrink: 0; }
-/* White in every state: the menu's own link colours (.main-nav a, below) would otherwise win on this button. */
-.main-nav .btn--nav-cta,
-.main-nav .btn--nav-cta:hover { color: var(--color-white); }
 /* A form button that's been pressed and is waiting on the server (see "Sending..." in main.js). */
 .btn:disabled { opacity: 0.7; cursor: wait; }
 
 /* ---------- Header ---------- */
+/* Buttons that are just an icon (the holiday strip's X, the light/dark button,
+   the phone menu button): no box of their own, and at least 44px square so
+   they're easy to tap. */
+.holiday-strip__close,
+.nav-toggle,
+.theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
 /* Seasonal message above the header (HOLIDAY_MESSAGE in includes/config.php).
    It isn't sticky: it scrolls away and only the header below stays pinned.
    The X sits at the right edge. The same padding on both sides keeps the text
@@ -320,17 +343,10 @@ ul { padding-left: 1.25em; }
   top: 50%;
   right: 4px;
   transform: translateY(-50%);
-  /* At least 44px square so it's easy to tap. */
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
   border-radius: var(--radius);
   color: var(--color-white);
   font-size: 1.6rem;
   line-height: 1;
-  cursor: pointer;
 }
 .holiday-strip__close:hover, .holiday-strip__close:focus-visible { color: var(--color-peach); }
 
@@ -384,16 +400,17 @@ a.site-header__pill:hover, a.site-header__pill:focus-visible { background: var(-
   gap: 18px;
   margin: 0;
   padding: 0;
-  flex-wrap: nowrap;
 }
-.main-nav a {
+/* The menu's list links only, so none of this reaches the Contact button beside them. */
+.main-nav ul a {
   color: var(--color-heading);
   font-weight: 500;
   font-size: 0.92rem;
   white-space: nowrap;
 }
-.main-nav a.is-active,
-.main-nav a:hover { color: var(--color-accent); text-decoration: none; }
+.main-nav ul a.is-active,
+.main-nav ul a:hover,
+.main-nav ul a:focus-visible { color: var(--color-accent); text-decoration: none; }
 /* margin-left: auto keeps the menu at the right, next to the light/dark button. */
 .main-nav { display: flex; align-items: center; gap: 24px; margin-left: auto; }
 
@@ -402,13 +419,7 @@ a.site-header__pill:hover, a.site-header__pill:focus-visible { background: var(-
   order: 2; /* always last: after the light/dark button on phones */
   flex-direction: column;
   gap: 5px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  /* At least 44px square so it's easy to tap; the bars stay centred inside. */
-  min-width: 44px;
-  min-height: 44px;
+  padding: 8px; /* the bars stay centred inside the 44px square */
   align-items: center;
   justify-content: center;
 }
@@ -428,15 +439,8 @@ a.site-header__pill:hover, a.site-header__pill:focus-visible { background: var(-
   display: flex;
   align-items: center;
   justify-content: center;
-  /* At least 44px square so it's easy to tap. */
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
   border-radius: var(--radius);
   color: var(--color-heading);
-  cursor: pointer;
   transition: color 0.15s ease;
 }
 .theme-toggle:hover, .theme-toggle:focus-visible { color: var(--color-accent); }
@@ -540,7 +544,7 @@ section { padding: 64px 0; }
   object-fit: cover;
 }
 .market-card__body { padding: 18px 20px; }
-.market-card__body h3 { margin: 0 0 6px; color: var(--color-heading); }
+.market-card__body h3 { margin: 0 0 6px; }
 .market-card__body p { margin: 0; color: var(--color-text-muted); font-size: 0.92rem; }
 
 .feature-grid {
@@ -558,7 +562,7 @@ section { padding: 64px 0; }
   align-items: center;
 }
 .feature-grid .card__icon { width: 40px; height: 40px; flex-shrink: 0; margin-bottom: 14px; color: var(--color-accent); }
-.feature-grid .card h3 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.feature-grid .card h3 { margin-bottom: 8px; }
 .feature-grid .card p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
 /* "We Build the Right Way" cards link to a page (build-right-way.php): they lift a
    little on hover or keyboard focus, like the Projects page cards, and the title turns red. */
@@ -611,7 +615,6 @@ section { padding: 64px 0; }
   bottom: 7px;
   display: flex;
   justify-content: center;
-  gap: 0;
 }
 /* Each dot is a 24px button (easy to tap) with the 10px dot drawn in its middle. */
 .slideshow__dot {
@@ -637,21 +640,27 @@ section { padding: 64px 0; }
   background: var(--tint-white-40);
 }
 .slideshow__dot.is-active::before { background: var(--color-white); }
+/* Round arrow buttons: gallery slideshows, the photo viewer and the vendor carousel. */
+.slideshow__arrow,
+.lightbox-overlay__arrow,
+.vendor-carousel__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+/* The two photo arrows float over the middle of the photo. */
 .slideshow__arrow,
 .lightbox-overlay__arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  border-radius: 50%;
+  z-index: 2;
   border: none;
   color: var(--color-white);
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  transition: background 0.15s ease;
 }
 .slideshow__arrow {
   width: 40px;
@@ -659,7 +668,9 @@ section { padding: 64px 0; }
   background: var(--tint-navy-55);
   font-size: 1.4rem;
 }
-.slideshow__arrow:hover { background: var(--tint-navy-80); }
+.slideshow__arrow:hover, .slideshow__arrow:focus-visible { background: var(--tint-navy-80); }
+/* Over a photo any single colour can vanish, so the ring is white with a navy edge. */
+.slideshow__arrow:focus-visible { outline-color: var(--color-white); box-shadow: 0 0 0 7px var(--color-navy); }
 .slideshow__arrow--prev { left: 14px; }
 .slideshow__arrow--next { right: 14px; }
 
@@ -700,7 +711,7 @@ section { padding: 64px 0; }
   background: var(--tint-white-12);
   font-size: 2rem;
 }
-.lightbox-overlay__arrow:hover { background: var(--tint-white-25); }
+.lightbox-overlay__arrow:hover, .lightbox-overlay__arrow:focus-visible { background: var(--tint-white-25); }
 .lightbox-overlay__arrow--prev { left: 20px; }
 .lightbox-overlay__arrow--next { right: 20px; }
 .lightbox-overlay__arrow[hidden] { display: none; }
@@ -715,9 +726,6 @@ section { padding: 64px 0; }
    stacking on phones where three would be too small to read. */
 .showcase-grid--thirds { grid-template-columns: repeat(3, 1fr); }
 .showcase-grid.showcase-grid--thirds img { aspect-ratio: 3 / 2; height: auto; }
-@media (max-width: 640px) {
-  .showcase-grid--thirds { grid-template-columns: 1fr; }
-}
 .showcase-grid figure {
   margin: 0;
   overflow: hidden;
@@ -728,11 +736,15 @@ section { padding: 64px 0; }
 .showcase-grid figure:hover {
   box-shadow: var(--shadow-raised);
 }
+/* Keyboard focus lands on the photo, but its box crops the edges, so the
+   outline and the lift go on the whole tile instead. Kept as its own rule:
+   a browser that doesn't know :has() skips only this rule, not the hover. */
+.showcase-grid img:focus-visible { outline: none; }
+.showcase-grid figure:has(img:focus-visible) { box-shadow: var(--shadow-raised); outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .showcase-grid img {
   width: 100%;
   height: 280px;
   object-fit: cover;
-  display: block;
   transition: transform 0.25s ease;
 }
 .showcase-grid figure:hover img,
@@ -759,22 +771,28 @@ section { padding: 64px 0; }
 .service-links li {
   flex: 0 1 240px;
 }
-.service-links a {
+/* Boxed link buttons: these service buttons and the job / Safety Data Sheet
+   lists (.job-list, below) share one look and hover. */
+.service-links a,
+.job-list a {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 100%;
-  text-align: center;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 20px;
   color: var(--color-heading);
   font-weight: 600;
+}
+.service-links a:hover, .service-links a:focus-visible,
+.job-list a:hover, .job-list a:focus-visible { color: var(--color-accent); text-decoration: none; border-color: var(--color-accent); }
+.service-links a {
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 20px;
   box-shadow: var(--shadow);
   overflow-wrap: break-word;
 }
-.service-links a:hover, .service-links a:focus-visible { color: var(--color-accent); text-decoration: none; border-color: var(--color-accent); }
 
 /* Compact variant: keeps every jump-to button on a single row (used where
    there are too many sub-service links for the fixed-width default to fit
@@ -813,7 +831,11 @@ section { padding: 64px 0; }
   max-width: 900px;
   margin: 0 auto;
 }
-.vendor-carousel__viewport { overflow: hidden; flex: 1 1 auto; }
+.vendor-carousel__viewport {
+  overflow: hidden;
+  flex: 1 1 auto;
+  padding: 8px 0; /* room for the focus outline and hover shadow */
+}
 .vendor-carousel__track {
   display: flex;
   list-style: none;
@@ -843,27 +865,13 @@ section { padding: 64px 0; }
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   border: 1px solid var(--color-grey);
   background: var(--color-surface);
   color: var(--color-heading);
   font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease;
 }
-.vendor-carousel__arrow:hover { background: var(--color-grey-light); }
+.vendor-carousel__arrow:hover, .vendor-carousel__arrow:focus-visible { background: var(--color-grey-light); }
 
-@media (max-width: 760px) {
-  .vendor-carousel__slide { flex-basis: 50%; }
-  .slideshow { height: 320px; }
-}
-@media (max-width: 480px) {
-  .vendor-carousel__slide { flex-basis: 100%; }
-}
 
 /* ---------- Forms ---------- */
 .form-field { margin-bottom: 18px; }
@@ -917,18 +925,7 @@ section { padding: 64px 0; }
 
 /* ---------- Job listing ---------- */
 .job-list { list-style: none; padding: 0; display: grid; gap: 12px; }
-.job-list a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 18px 22px;
-  color: var(--color-heading);
-  font-weight: 600;
-}
-.job-list a:hover, .job-list a:focus-visible { border-color: var(--color-accent); color: var(--color-accent); text-decoration: none; }
+.job-list a { justify-content: space-between; padding: 18px 22px; }
 .job-meta { display: flex; gap: 24px; flex-wrap: wrap; margin: 1.5rem 0; }
 .job-meta div { background: var(--color-cream); padding: 10px 18px; border-radius: var(--radius); }
 .job-meta strong { display: block; color: var(--color-heading); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; }
@@ -941,14 +938,11 @@ section { padding: 64px 0; }
 
 /* ---------- Contact ---------- */
 .contact-details { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2.5rem; }
-.contact-details h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.contact-details h2 { margin-bottom: 4px; }
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 640px) 1fr;
   gap: 40px;
-}
-@media (max-width: 760px) {
-  .contact-layout { grid-template-columns: 1fr; }
 }
 .map-embed {
   border-radius: var(--radius);
@@ -975,8 +969,6 @@ section { padding: 64px 0; }
 .dash-tabs a.is-active { background: var(--color-strong-bg); color: var(--color-white); }
 .dash-user { display: flex; align-items: center; gap: 12px; color: var(--color-text-muted); font-size: 0.95rem; }
 .dash-user form { margin: 0; }
-.btn--outline-dark { background: transparent; border: 2px solid var(--color-heading); color: var(--color-heading); }
-.btn--outline-dark:hover { background: var(--color-strong-bg); border-color: var(--color-strong-bg); color: var(--color-white); }
 .dash-welcome { font-size: 1.15rem; margin-top: 0; }
 .dash-tiles { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .dash-tile {
@@ -1105,11 +1097,13 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
 }
 .site-footer h3, .site-footer h4 { color: var(--color-white); }
 .site-footer a { color: var(--color-footer-text); }
-.site-footer a:hover { color: var(--color-white); }
+.site-footer a:hover, .site-footer a:focus-visible { color: var(--color-white); }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .site-footer__bottom { padding: 20px 24px; font-size: 0.85rem; color: var(--tint-white-75); }
 
 /* ---------- Responsive ---------- */
+/* Every screen-width rule lives here, widest first, so a narrower size's rule
+   comes later and wins over a wider one's. */
 /* The logo, address/phone pills, menu links, Contact button and light/dark
    button don't fit in one row below about 1150px, so switch to the hamburger
    menu there instead of letting the row wrap mid-line. */
@@ -1140,7 +1134,7 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
     overflow-y: auto;
   }
   .main-nav.is-open { display: flex; }
-  .main-nav ul { flex-direction: column; flex-wrap: wrap; gap: 0; width: 100%; }
+  .main-nav ul { flex-direction: column; gap: 0; width: 100%; }
   /* Each menu link is a full-width row about 44px tall, easy to tap. */
   .main-nav ul a { white-space: normal; display: block; padding: 11px 0; }
   .btn--nav-cta { margin-top: 14px; padding-top: 10px; padding-bottom: 10px; }
@@ -1152,6 +1146,37 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
      fingertip can hit without catching the link next to it. */
   .site-footer ul { gap: 0; }
   .site-footer ul a { display: inline-block; padding: 10px 0; }
+}
+
+/* Tablets and phones. */
+@media (max-width: 760px) {
+  /* Two vendor logos at a time instead of three, and shorter gallery slideshows. */
+  .vendor-carousel__slide { flex-basis: 50%; }
+  .slideshow { height: 320px; }
+  /* The map moves below the contact form. */
+  .contact-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  /* Phones: the roomy desktop spacing above and below each band wastes most
+     of a small screen, so trim it. */
+  section { padding: 40px 0; }
+  .hero { padding: 56px 0; }
+  .page-hero--photo { padding: 64px 0; }
+  /* A fixed 360px-tall photo box is nearly square on a phone and crops away
+     most of the picture; a 16:9 box keeps the same wide look as desktop. */
+  .subsection-photo img,
+  .subsection-photo video { height: auto; aspect-ratio: 16 / 9; }
+  /* The Agricultural design-build photos: one per row instead of three. */
+  .showcase-grid--thirds { grid-template-columns: 1fr; }
+  /* The compact jump-to row (six sub-service links) can't stay on one line on
+     a phone without squeezing each label into an unreadable sliver, so it
+     wraps into two buttons per row instead. */
+  .service-links--compact { flex-wrap: wrap; }
+  .service-links--compact li { flex: 1 1 calc(50% - 8px); }
+  /* Safety Data Sheets main page: two buttons per row on phones. */
+  .service-links--pairs li { flex: 0 1 calc(50% - 8px); }
+  .service-links--pairs a { padding: 14px 8px; font-size: 0.95rem; }
 }
 
 /* Small phones: no room for the number beside the logo and hamburger, so the
@@ -1169,27 +1194,8 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
   .site-header__inner { padding-left: 16px; padding-right: 16px; }
   .site-header__brand { gap: 12px; }
   .main-nav { padding-left: 16px; padding-right: 16px; }
-}
-
-/* The compact jump-to row (6 sub-service links) has no room to stay on one
-   line on a phone, min-width:0 was squeezing each label into an unreadable
-   sliver that overflowed into its neighbor. Below this width, wrap into a
-   2-up grid instead so every button keeps a readable size. */
-@media (max-width: 640px) {
-  /* Phones: the roomy desktop spacing above and below each band wastes most
-     of a small screen, so trim it. */
-  section { padding: 40px 0; }
-  .hero { padding: 56px 0; }
-  .page-hero--photo { padding: 64px 0; }
-  /* A fixed 360px-tall photo box is nearly square on a phone and crops away
-     most of the picture; a 16:9 box keeps the same wide look as desktop. */
-  .subsection-photo img,
-  .subsection-photo video { height: auto; aspect-ratio: 16 / 9; }
-  .service-links--compact { flex-wrap: wrap; }
-  .service-links--compact li { flex: 1 1 calc(50% - 8px); }
-  /* Safety Data Sheets main page: two buttons per row on phones. */
-  .service-links--pairs li { flex: 0 1 calc(50% - 8px); }
-  .service-links--pairs a { padding: 14px 8px; font-size: 0.95rem; }
+  /* One vendor logo at a time. */
+  .vendor-carousel__slide { flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1225,7 +1231,6 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
 }
 
 /* ---------- Cookie notice ---------- */
-.btn--sm { padding: 0.5em 1.25em; font-size: 0.9rem; }
 .cookie-banner {
   position: fixed;
   left: 24px;
@@ -1248,4 +1253,4 @@ a.dash-tile:hover, a.dash-tile:focus-visible { border-color: var(--color-accent)
 .cookie-banner[hidden] { display: none; }
 .cookie-banner p { margin: 0; flex: 1 1 260px; font-size: 0.9rem; color: var(--color-white); }
 .cookie-banner a { color: var(--color-peach); }
-.cookie-banner a:hover { color: var(--color-white); }
+.cookie-banner a:hover, .cookie-banner a:focus-visible { color: var(--color-white); }

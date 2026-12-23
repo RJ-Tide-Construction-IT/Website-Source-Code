@@ -39,16 +39,16 @@ define('SITE_URL', 'https://rjtide.com');
 // Visitors (and Google) who arrive at www.rjtide.com are sent to the same page at
 // SITE_URL with a permanent redirect, so search engines list just one address.
 // Only page visits (GET/HEAD) are redirected, so a form sent to the www address
-// still goes through. Uses header() directly because redirect() below always
-// sends a temporary redirect. (Older-PHP syntax, like the rest of this file.)
-if (stripos(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '', 'www.') === 0
-    && in_array(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : '', array('GET', 'HEAD'), true)) {
-    header('Location: ' . SITE_URL . (isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/'), true, 301);
-    exit;
+// still goes through. (redirect() is further down; PHP makes every function in
+// this file available from the start.)
+if (stripos($_SERVER['HTTP_HOST'] ?? '', 'www.') === 0
+    && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    redirect(SITE_URL . ($_SERVER['REQUEST_URI'] ?? '/'), true);
 }
 
-// Root-relative base path. Leave as '' when the site is hosted at the domain root
-// (e.g. https://rjtide.com/). Set to '/subfolder' if it's hosted in a subfolder.
+// Start of every link on the site. Must stay '': the site only works at the root
+// of its domain (pages load shared files from the web root, and the addresses
+// given to search engines are built from SITE_URL alone).
 define('BASE_URL', '');
 
 // Analytics tracking IDs, both public identifiers (they're visible in every
@@ -77,9 +77,11 @@ function asset_url(string $path): string {
 // Sends the browser to another page and stops this one. Always use this rather
 // than header('Location: ...') on its own: without the exit, the rest of the
 // page would keep running (and could output things it shouldn't).
-// (Kept to older-PHP syntax, since this file loads on every public page.)
-function redirect(string $url): void {
-    header('Location: ' . $url);
+// $permanent = true for an address that has moved for good (old job posting
+// addresses, folder addresses, www.), so search engines swap in the new one.
+// Otherwise PHP sends its usual one-off redirect (302, or 303 after a form).
+function redirect(string $url, bool $permanent = false): void {
+    header('Location: ' . $url, true, $permanent ? 301 : 0);
     exit;
 }
 
@@ -180,6 +182,15 @@ $GLOBALS['MAIN_NAV'] = [
     'Careers'      => '/careers.php',
 ];
 
+// The three service pages: the buttons on the homepage, the footer's Services
+// list, and sitemap.php. 'Label' => page address. The top menu (MAIN_NAV above)
+// has its own shorter names.
+$GLOBALS['SERVICES'] = [
+    'Full-Service Concrete'               => '/services/concrete-services.php',
+    'Agricultural Services'               => '/services/agricultural-services.php',
+    'Industrial & Millwright Maintenance' => '/services/ag-industrial-maintenance.php',
+];
+
 // "I'm interested in" checkboxes on the Contact form. contact-handler.php
 // checks submissions against this same list so only these values can ever
 // end up in the notification email, no matter what's POSTed. The service pages
@@ -225,6 +236,9 @@ $GLOBALS['APPLICATION_LANGUAGES'] = ['primary_language' => 'Primary', 'other_lan
 $GLOBALS['APPLICATION_EDUCATION'] = ['high_school' => 'High School', 'college' => 'College', 'other_education' => 'Other'];
 // How many past employers the form asks for.
 define('APPLICATION_EMPLOYERS', 3);
+// The "I certify..." statement ticked at the end of the job application. The form
+// (employment.php) and the printable PDF (includes/application-pdf.php) both show it.
+define('APPLICATION_CERTIFICATION', 'I certify that the information provided in this application is complete and true to the best of my knowledge, and I authorize RJ Tide Construction to verify it with the references, schools, and employers listed above.');
 // Largest resume accepted: 5MB, or less if the server's PHP limits are lower. The
 // form's wording, its browser check, and apply-handler.php all use this.
 define('RESUME_MAX_BYTES', max_upload_bytes(5 * 1048576));

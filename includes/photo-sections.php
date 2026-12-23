@@ -1,6 +1,10 @@
 <?php
-// Renders a series of labeled photo sections for a project gallery page.
-// Expects $sections, each: ['label', 'note' (optional), 'photos' => [...]].
+// The whole layout of a project gallery page (projects/concrete.php and the
+// others): banner, "Back to Projects" link, then one labeled photo section per
+// category. Each gallery file sets these, then loads this file:
+//   $pageTitle, $pageDescription   browser tab title and Google description
+//   $heroTitle, $heroImage         banner heading and photo (relative to assets/img/)
+//   $sections                      each: ['label', 'note' (optional), 'photos' => [...]]
 //
 // A section only gets arrows and dots when it has 2+ photos, with
 // just one photo there'd be nothing to navigate to, so it renders as a
@@ -10,7 +14,15 @@
 // Only the first photo has a normal src. The rest carry their address in
 // data-src, and main.js loads each one just before it's shown, so opening the
 // page doesn't download the whole gallery.
-foreach ($sections as $section):
+require $_SERVER['DOCUMENT_ROOT'] . '/includes/header.php';
+page_hero($heroTitle, $heroImage);
+?>
+
+<section>
+    <div class="container">
+        <a href="<?= BASE_URL ?>/projects.php" class="back-link">&larr; Back to Projects</a>
+
+<?php foreach ($sections as $section):
     $photoCount = count($section['photos']);
     $isMultiSlide = $photoCount > 1;
 ?>
@@ -35,3 +47,7 @@ foreach ($sections as $section):
     </div>
 <?php endif; ?>
 <?php endforeach; ?>
+    </div>
+</section>
+
+<?php require $_SERVER['DOCUMENT_ROOT'] . '/includes/footer.php'; ?>

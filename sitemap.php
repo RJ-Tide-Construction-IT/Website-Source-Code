@@ -1,17 +1,15 @@
 <?php
 // The list of pages search engines should index (robots.txt points here).
-// Built on each visit, so open job postings, including ones added on the
-// Employee Dashboard, show up as soon as they're switched on.
-// When you add a new public page, add it to $pages below.
+// Built on each visit, so open job postings show up as soon as they're switched on.
+// When you add a new public page, add it to $pages below (service pages come
+// from the SERVICES list in includes/config.php).
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/safety-data-sheets.php';
 
 $pages = [
     '/',
     '/about.php',
-    '/services/concrete-services.php',
-    '/services/agricultural-services.php',
-    '/services/ag-industrial-maintenance.php',
+    ...array_values($GLOBALS['SERVICES']),
     '/projects.php',
     '/projects/concrete.php',
     '/projects/agricultural.php',

@@ -1,9 +1,11 @@
 <?php
 // Everything about job listings, loaded by includes/config.php:
-//   - every job posting: the 11 originals (includes/default-job-postings.php)
-//     plus any added on the Employee Dashboard's Job Postings page, all edited
-//     there and shown publicly by careers/posting.php
-//   - which jobs are open (switched on the same Job Postings page)
+//   - every job posting: the ones in includes/default-job-postings.php (where
+//     jobs are edited while the Employee Dashboard isn't in use), plus any added
+//     or changed on the dashboard's Job Postings page, all shown publicly by
+//     careers/posting.php
+//   - which jobs are open (each posting's 'open' line, unless switched on the
+//     dashboard's Job Postings page)
 // Both are saved as small files in uploads/dashboard/, not the database, so the
 // public Careers page keeps working even if the dashboard's database doesn't.
 
@@ -141,7 +143,7 @@ function open_job_titles(): array {
 }
 
 // The salary / classification / reports-to row for a posting,
-// in the $jobMeta format includes/job-posting-header.php expects. Blank ones are left out.
+// in the $jobMeta format careers/posting.php shows. Blank ones are left out.
 function posting_job_meta(array $posting): array {
     return array_filter([
         'Salary Range'   => $posting['salary'] ?? '',

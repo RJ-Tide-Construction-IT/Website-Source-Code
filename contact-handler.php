@@ -7,15 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(BASE_URL . '/contact.php');
 }
 
-// Honeypot, bots fill every field, humans never see this one.
-if (!empty($_POST['website'])) {
-    redirect(BASE_URL . '/contact.php?sent=1');
-}
-
-// Cloudflare Turnstile: no email goes out unless the human check passed.
-if (!turnstile_passed()) {
-    redirect(BASE_URL . '/contact.php?error=captcha');
-}
+// Spam checks (includes/turnstile.php): no email goes out unless they pass.
+reject_spam(BASE_URL . '/contact.php');
 
 $name   = posted_text($_POST, 'name');
 $email   = posted_text($_POST, 'email');

@@ -1,15 +1,16 @@
 <?php
-// The 11 original job postings, as they were when the site launched. These are
-// the starting point only: the Employee Dashboard's Job Postings page shows and
-// edits them like any other posting, and once someone saves or deletes one
-// there, the saved version (in uploads/dashboard/job-postings.json) is used
-// instead. See includes/job-postings.php.
+// The job postings that come with the site. While the Employee Dashboard isn't
+// in use, this is where jobs are added, edited and switched on or off (README,
+// "Changing jobs without the dashboard"). Once someone saves or deletes a posting
+// on the dashboard's Job Postings page, the saved version (in
+// uploads/dashboard/job-postings.json) is used instead. See includes/job-postings.php.
 //
-// Each id is the posting's web address, careers/posting.php?id=..., and matches
-// the old careers/<id>.php page, which now just redirects there.
-// 'open' is whether it's listed as hiring before anyone changes it on Job Postings.
-// The description uses the same format as the dashboard's text box, see
-// render_posting_body() in includes/job-postings.php.
+// Each id is the posting's web address, careers/posting.php?id=..., and for the
+// 11 originals matches the old careers/<id>.php page, which now just redirects there.
+// 'open' is whether it's listed as hiring (true) or not (false), unless that's
+// been changed on the dashboard's Job Postings page.
+// The description format is explained at render_posting_body() in
+// includes/job-postings.php.
 return [
     'craftsman-1' => [
         'title'              => 'Craftsman 1',

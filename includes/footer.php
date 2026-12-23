@@ -11,9 +11,9 @@
         <div class="site-footer__col">
             <h4>Services</h4>
             <ul>
-                <li><a href="<?= BASE_URL ?>/services/concrete-services.php">Full-Service Concrete</a></li>
-                <li><a href="<?= BASE_URL ?>/services/agricultural-services.php">Agricultural Services</a></li>
-                <li><a href="<?= BASE_URL ?>/services/ag-industrial-maintenance.php">Industrial &amp; Millwright Maintenance</a></li>
+                <?php foreach ($GLOBALS['SERVICES'] as $label => $path): ?>
+                <li><a href="<?= BASE_URL . $path ?>"><?= htmlspecialchars($label) ?></a></li>
+                <?php endforeach; ?>
             </ul>
         </div>
 
