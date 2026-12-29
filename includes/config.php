@@ -13,7 +13,7 @@ define('SITE_MAPS_URL', 'https://maps.google.com/?q=' . urlencode(SITE_ADDRESS))
 // Employee Dashboard). Shown from HOLIDAY_START to HOLIDAY_END, both days included,
 // written as two-digit month-day ('12-01'). A start later than the end runs over New
 // Year. Leave HOLIDAY_MESSAGE blank ('') to switch the strip off.
-define('HOLIDAY_MESSAGE', 'Happy Holidays from RJ Tide!');
+define('HOLIDAY_MESSAGE', 'Happy New Year from RJ Tide!');
 define('HOLIDAY_START', '12-01');
 define('HOLIDAY_END', '01-02');
 
