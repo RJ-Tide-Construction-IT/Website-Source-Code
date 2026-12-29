@@ -114,17 +114,29 @@ function holiday_key(): string {
     return substr(md5(HOLIDAY_MESSAGE), 0, 8);
 }
 
-// HOLIDAY_MESSAGE while today (Iowa time) is inside its date window, otherwise ''.
+// Which holiday season today (Iowa time) falls in, named by the year its dates
+// started: with 12-01 to 01-02, 1 Dec 2026 through 2 Jan 2027 are all '2026'.
+// '' outside the dates, or when HOLIDAY_MESSAGE is blank (which switches the
+// strip and the snowfall off together). The snowfall (main.js) uses it to play
+// once a season for each visitor. 'mm-dd' text sorts in date order, so plain
+// comparisons work. $now is only for trying out other dates.
+function holiday_season(?DateTime $now = null): string {
+    if (HOLIDAY_MESSAGE === '') return '';
+    $now = $now ?? new DateTime('now', new DateTimeZone('America/Chicago'));
+    $today = $now->format('m-d');
+    $year = (int) $now->format('Y');
+    if (HOLIDAY_START <= HOLIDAY_END) {
+        return ($today >= HOLIDAY_START && $today <= HOLIDAY_END) ? (string) $year : '';
+    }
+    if ($today >= HOLIDAY_START) return (string) $year;
+    return $today <= HOLIDAY_END ? (string) ($year - 1) : ''; // runs over New Year: early January belongs to last December's season
+}
+
+// HOLIDAY_MESSAGE while today is inside its dates (holiday_season() above), otherwise ''.
 // Also '' once the visitor has closed this message, so PHP leaves the strip out
-// entirely and it never flashes up and vanishes. 'mm-dd' text sorts in date order,
-// so plain comparisons work.
+// entirely and it never flashes up and vanishes.
 function holiday_message(): string {
-    if (HOLIDAY_MESSAGE === '' || ($_COOKIE['holiday'] ?? '') === holiday_key()) return '';
-    $today = (new DateTime('now', new DateTimeZone('America/Chicago')))->format('m-d');
-    $inWindow = HOLIDAY_START <= HOLIDAY_END
-        ? ($today >= HOLIDAY_START && $today <= HOLIDAY_END)
-        : ($today >= HOLIDAY_START || $today <= HOLIDAY_END); // runs over New Year
-    return $inWindow ? HOLIDAY_MESSAGE : '';
+    return holiday_season() !== '' && ($_COOKIE['holiday'] ?? '') !== holiday_key() ? HOLIDAY_MESSAGE : '';
 }
 
 // A PHP size setting (e.g. upload_max_filesize = "8M") in bytes. 0 means no limit.

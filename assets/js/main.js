@@ -111,8 +111,98 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+// Holiday snowfall, on the same dates as the holiday strip (HOLIDAY_START and
+// HOLIDAY_END in includes/config.php) and only on public pages. header.php puts
+// the season on <body> as data-snow (the year it started, from holiday_season()),
+// and leaves it off outside the dates or when HOLIDAY_MESSAGE is blank. Snow
+// falls for about 6 seconds, fades out over 1.5 and removes itself. Each browser
+// sees it once a season: localStorage remembers the season it last played, so it
+// plays again next December. It never plays for visitors who've asked for less
+// motion (reduceMotion is set further down, but these blocks only run once the
+// whole file has), never gets in the way of clicks (pointer-events: none in
+// style.css), and waits until just after the page has finished loading so it
+// can't slow the page down.
+document.addEventListener('DOMContentLoaded', function () {
+  var season = document.body.getAttribute('data-snow');
+  if (!season || reduceMotion) return;
+  // Storage blocked: skip it rather than snow on every page.
+  try { if (localStorage.getItem('snowSeen') === season) return; } catch (e) { return; }
+
+  window.addEventListener('load', function () { setTimeout(snow, 800); });
+
+  function snow() {
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    try { localStorage.setItem('snowSeen', season); } catch (e) { return; }
+    var FALL = 6000, FADE = 1500, END = FALL + FADE;
+    var flakes = [], w, h, last = 0, elapsed = 0;
+
+    // Sizes the canvas to the window, sharp on high-resolution screens (capped
+    // at 2x, more only costs the phone's processor). Changing the size wipes the
+    // canvas settings, so the flake colour (--color-snow, which style.css gives
+    // the canvas as its text colour) is set again here.
+    function size() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = document.documentElement.clientWidth;
+      h = document.documentElement.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = getComputedStyle(canvas).color;
+    }
+
+    canvas.className = 'snowfall';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    size();
+    window.addEventListener('resize', size);
+
+    // About one flake per 6,000 square pixels (so phones get fewer), at most 160.
+    // They all start just above the window, so the snow comes in from the top.
+    // Bigger flakes fall faster, which looks like depth; speed is a share of the
+    // window's height per second, so the top-to-bottom trip takes 3 to 5 seconds
+    // on any screen.
+    for (var i = Math.min(160, Math.round(w * h / 6000)); i > 0; i--) {
+      var r = 1 + Math.random() * 2.5;
+      flakes.push({ x: Math.random() * w, y: -r - Math.random() * h * 0.6, r: r, speed: 0.14 + r * 0.05, sway: Math.random() * 6.3 });
+    }
+
+    function frame(now) {
+      // Time since the last frame, capped so a slow phone or a background tab
+      // doesn't make the flakes jump (and the 6 seconds only count while it shows).
+      var dt = last ? Math.min(now - last, 50) : 16;
+      last = now;
+      elapsed += dt;
+      if (elapsed >= END) {
+        window.removeEventListener('resize', size);
+        canvas.remove();
+        return;
+      }
+      var s = dt / 1000;
+      ctx.clearRect(0, 0, w, h);
+      // Fades out over the last 1.5 seconds.
+      ctx.globalAlpha = Math.min(1, (END - elapsed) / FADE);
+      ctx.beginPath(); // every flake in one shape, drawn with a single fill
+      flakes.forEach(function (f) {
+        f.y += f.speed * h * s;
+        f.x += Math.sin(elapsed / 800 + f.sway) * 20 * s; // gentle side-to-side drift
+        // Off the bottom: back in at the top, until the fade starts. After that the
+        // last flakes fall away and the window clears from the top down.
+        if (f.y > h + f.r && elapsed < FALL) { f.y = -f.r; f.x = Math.random() * w; }
+        ctx.moveTo(f.x + f.r, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+      });
+      ctx.fill();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+});
+
 // Visitors who've asked their device for less motion: slideshows and the vendor
-// carousel don't move on their own, and videos don't play by themselves.
+// carousel don't move on their own, videos don't play by themselves, and there's
+// no holiday snowfall.
 var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Moves a slideshow or carousel along by itself: calls step() every `ms`

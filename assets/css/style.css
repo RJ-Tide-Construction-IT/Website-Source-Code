@@ -103,6 +103,7 @@
   --map-filter:         none;        /* Google map dimming */
   --theme-icon-moon:    block;       /* light/dark button: moon ("switch to dark") in light mode */
   --theme-icon-sun:     none;
+  --color-snow:         #B9C6D8;     /* holiday snowfall flakes: soft on white but visible, clear on navy */
 
   /* Lets the browser draw its own parts (scrollbars, dropdowns, date pickers,
      checkboxes) dark as well when the site is dark. */
@@ -150,6 +151,7 @@
     --map-filter:         brightness(0.85); /* Google's map has no dark version, so it's dimmed a little to be less glaring */
     --theme-icon-moon:    none;
     --theme-icon-sun:     block;
+    --color-snow:         var(--color-white); /* white flakes on the dark page */
   }
 }
 :root[data-theme="dark"] {
@@ -181,6 +183,7 @@
   --map-filter:         brightness(0.85); /* Google's map has no dark version, so it's dimmed a little to be less glaring */
   --theme-icon-moon:    none;
   --theme-icon-sun:     block;
+  --color-snow:         var(--color-white); /* white flakes on the dark page */
 }
 /* A choice from the button also sets the browser's own parts to match. */
 :root[data-theme="light"] { color-scheme: light; }
@@ -349,6 +352,20 @@ ul { padding-left: 1.25em; }
   line-height: 1;
 }
 .holiday-strip__close:hover, .holiday-strip__close:focus-visible { color: var(--color-peach); }
+
+/* Holiday snowfall (main.js): a see-through layer over the whole window for a
+   few seconds, above the header but under the cookie notice and photo viewer.
+   pointer-events: none lets every click and tap go straight through. The
+   flakes take their colour from `color`. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 500;
+  pointer-events: none;
+  color: var(--color-snow);
+}
 
 .site-header {
   background: var(--color-surface);

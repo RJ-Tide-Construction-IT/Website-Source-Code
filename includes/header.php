@@ -38,6 +38,7 @@ $noindexPage = !empty($noindexPage);
 $loadAnalytics = !$privatePage;
 $siteTheme = site_theme(); // 'light', 'dark', or '' to follow the device
 $holidayMessage = $privatePage ? '' : holiday_message(); // seasonal strip, public pages only
+$snowSeason = $privatePage ? '' : holiday_season(); // holiday snowfall's season, '' for none (main.js)
 
 // The photo behind a banner, as a real image so browsers find it right away and
 // load it first (a CSS background is found late, which is what made the
@@ -149,7 +150,7 @@ function theme_logo(string $class = ''): string {
 <link rel="preload" href="<?= BASE_URL ?>/assets/fonts/roboto-slab-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset_url('/assets/css/style.css') ?>">
 </head>
-<body>
+<body<?= $snowSeason !== '' ? ' data-snow="' . $snowSeason . '"' : '' ?>>
 <a href="#main" class="skip-link">Skip to main content</a>
 <?php if ($holidayMessage !== ''): ?>
 <div class="holiday-strip" id="holidayStrip" data-holiday-key="<?= holiday_key() ?>">
